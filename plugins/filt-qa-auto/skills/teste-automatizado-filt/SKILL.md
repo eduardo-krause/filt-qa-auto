@@ -53,14 +53,17 @@ Regra de negócio que **não** estiver nessas fontes não é deduzida da tela: p
 ## Passo 2 — Entender a tarefa
 **Sempre primeiro pela chave de API** (poupa tokens): `python ferramentas/jira.py <NMTZ>` (descrição, Casos de testes, Plano de Testes, Motivo Reprovação, comentários, links, anexos, histórico de status) e `python ferramentas/jira.py <NMTZ> dev` (repositórios alterados: app e/ou backend). Só leitura (GET). Se `jira.py` responder `SEM TOKEN`, pedir o token à pessoa como em `referencias/primeira-vez.md`; se ela não quiser, usar o conector: `getJiraIssue` (cloudId `nimitz.atlassian.net`, fields `summary, description, customfield_10050, customfield_10049, status, comment, attachment, issuelinks` — `customfield_10050` = **Casos de testes**, `customfield_10049` = Plano de Testes —, `expand: "changelog"`, `responseContentFormat: "markdown"`), links de Confluence da descrição (`searchConfluenceUsingCql` para a rotina), tarefas ligadas. **Reteste:** levantar **todas** as reprovações anteriores (campo "Motivo Reprovação", comentários, relatórios anteriores) — cada uma vira caso.
 
-## Passo 2B — Casos de teste BDD (gerar e gravar no Jira)
-Depois de ler a tarefa (Passo 2), olhar o campo **Casos de testes** (`customfield_10050`):
-- **Com casos** (reteste, ou o analista já escreveu): **não gerar nem mexer**; o Passo 3 parte deles.
-- **Vazio**: gerar os casos e gravar no Jira, sem perguntar (é a única escrita autorizada no Jira — regra 5):
-  1. Invocar a skill **`filt-qa-auto:casos-teste-bdd`** (ferramenta Skill) e seguir §2–§10 dela: bloco oficial + bloco de risco. Ela lê a tarefa por `scripts/tarefa.py` (a mesma chave de API) e o código por `tarefa.py <NMTZ> codigo`.
-  2. Salvar os casos **exatamente como gerados** num `.md` no scratchpad e rodar `python "<pasta da skill casos-teste-bdd>/scripts/enviar_jira.py" <NMTZ> <arquivo.md>` (grava só em `customfield_10050`, cada título num **painel azul**, com backup do campo antes; modo padrão, sem `--adicionar`, pois o campo está vazio). Conferir que a quantidade de títulos gravados bate com a gerada.
-  3. Mostrar à pessoa só a lista de títulos e seguir. Se o envio falhar (sem token, erro de acesso), avisar, guardar o `.md` em `<NMTZ>/casos-bdd.md` e seguir o teste com esses casos.
-- Os casos gerados valem como o campo "Casos de testes" no Passo 3: mesmo número e título, os do bloco de risco inclusive.
+## Passo 2B — Casos de teste BDD (gerar e gravar no Jira, uma vez só)
+**Primeiro verificar se os casos já foram gerados** — nunca gerar nem gravar duas vezes:
+1. `python "<pasta da skill casos-teste-bdd>/scripts/enviar_jira.py" <NMTZ> --verificar` → `VAZIO` ou `PREENCHIDO`.
+2. Olhar também `~/.claude/historico-validacoes/<NMTZ>/casos-bdd.md` (casos gerados antes que não chegaram a subir).
+- **PREENCHIDO** (reteste, casos já gerados por mim ou escritos pela analista): **não gerar, não gravar, não mexer**; dizer em uma linha "casos já existem no Jira" e o Passo 3 parte deles.
+- **VAZIO e existe `casos-bdd.md`**: não gerar de novo; só enviar esse arquivo (passo 3 abaixo).
+- **VAZIO e não existe arquivo**: gerar e gravar, sem perguntar (única escrita autorizada no Jira — regra 5):
+  1. Invocar a skill **`filt-qa-auto:casos-teste-bdd`** (ferramenta Skill) e seguir §2–§10 dela (bloco oficial + bloco de risco). Salvar os casos **exatamente como gerados** em `~/.claude/historico-validacoes/<NMTZ>/casos-bdd.md`.
+  2. Rodar `python "<pasta da skill casos-teste-bdd>/scripts/enviar_jira.py" <NMTZ> <arquivo.md>` (só o campo `customfield_10050`, cada título em **painel azul**, backup antes). O script recusa sozinho se o campo estiver preenchido; **nunca** usar `--substituir` nem `--adicionar` aqui. Conferir que a quantidade de títulos gravados bate com a gerada.
+  3. Mostrar à pessoa só a lista de títulos e seguir. Falha no envio (sem token, erro de acesso): avisar e seguir o teste com o `.md`.
+- Os casos (do Jira ou do `.md`) valem como o campo "Casos de testes" no Passo 3: mesmo número e título, os do bloco de risco inclusive.
 - **Reprovação encontrada depois** continua sendo reportada à pessoa (nada de painel de Reprovações automático aqui).
 
 ## Passo 3 — Plano de casos

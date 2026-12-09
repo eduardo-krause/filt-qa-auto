@@ -7,7 +7,8 @@ Uso: python enviar_jira.py NMTZ-XXXX casos.md [--adicionar]
 - Os passos viram lista com a palavra-chave em negrito.
 - A linha "Casos de risco - fora do plano de teste do desenvolvedor" vira paragrafo em negrito.
 - Antes de gravar, salva o conteudo atual do campo em backup_<CHAVE>_<data>.json ao lado do casos.md.
-- Padrao: substitui o campo. Com --adicionar, coloca os casos depois do conteudo atual.
+- Campo ja preenchido: NAO grava (sai com codigo 2). So grava com --substituir ou --adicionar.
+- --verificar: so diz se o campo esta VAZIO ou PREENCHIDO (codigo 0 vazio, 2 preenchido), sem gravar nada.
 """
 import json, os, re, sys, time, urllib.request
 
@@ -65,6 +66,12 @@ def requisicao(metodo, caminho, corpo=None):
         return json.loads(txt) if txt else None
 
 
+def tem_texto(no):
+    if isinstance(no, dict):
+        return bool(no.get('text', '').strip()) or any(tem_texto(c) for c in no.get('content') or [])
+    return False
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     if len(sys.argv) < 3:
@@ -72,12 +79,20 @@ def main():
         sys.exit(1)
     chave, arquivo = sys.argv[1], sys.argv[2]
     adicionar = '--adicionar' in sys.argv
+    substituir = '--substituir' in sys.argv
+    if '--verificar' in sys.argv:
+        ja = tem_texto(requisicao('GET', f'/rest/api/3/issue/{chave}?fields={CAMPO}')['fields'].get(CAMPO))
+        print('PREENCHIDO' if ja else 'VAZIO')
+        sys.exit(2 if ja else 0)
     novos = montar(open(arquivo, encoding='utf8').read())
     if not novos:
         print('Nenhum caso encontrado no arquivo.')
         sys.exit(1)
 
     atual = requisicao('GET', f'/rest/api/3/issue/{chave}?fields={CAMPO}')['fields'].get(CAMPO)
+    if tem_texto(atual) and not (adicionar or substituir):
+        print(f'{chave}: o campo Casos de testes ja esta preenchido. Nada foi gravado.')
+        sys.exit(2)
     backup = os.path.join(os.path.dirname(os.path.abspath(arquivo)),
                           f'backup_{chave}_{time.strftime("%Y%m%d_%H%M%S")}.json')
     json.dump(atual, open(backup, 'w', encoding='utf8'), ensure_ascii=False)
