@@ -1,6 +1,6 @@
 ---
 name: teste-tarefa
-description: Valida uma tarefa do Jira (NMTZ-XXXX) do ERP Filt/Nimitz de ponta a ponta executando os testes por uma suíte automatizada — lê a tarefa, monta o plano (com casos de limite/negativos), monta ou reaproveita a suíte da tarefa, roda no AT da própria tarefa (tela com Playwright + conferência no banco), analisa cada resultado e gera o PDF com parecer. Só roda quando a pessoa digita /teste-tarefa (ou /filt-qa-auto:teste-tarefa).
+description: Valida uma tarefa do Jira (NMTZ-XXXX) do ERP Filt/Nimitz de ponta a ponta executando os testes por uma suíte automatizada — lê a tarefa, gera os casos BDD e grava no Jira quando o campo Casos de testes está vazio, monta o plano (com casos de limite/negativos), monta ou reaproveita a suíte da tarefa, roda no AT da própria tarefa (tela com Playwright + conferência no banco), analisa cada resultado e gera o PDF com parecer. Só roda quando a pessoa digita /teste-tarefa (ou /filt-qa-auto:teste-tarefa).
 disable-model-invocation: true
 ---
 
@@ -52,6 +52,16 @@ Regra de negócio que **não** estiver nessas fontes não é deduzida da tela: p
 
 ## Passo 2 — Entender a tarefa
 **Sempre primeiro pela chave de API** (poupa tokens): `python ferramentas/jira.py <NMTZ>` (descrição, Casos de testes, Plano de Testes, Motivo Reprovação, comentários, links, anexos, histórico de status) e `python ferramentas/jira.py <NMTZ> dev` (repositórios alterados: app e/ou backend). Só leitura (GET). Se `jira.py` responder `SEM TOKEN`, pedir o token à pessoa como em `referencias/primeira-vez.md`; se ela não quiser, usar o conector: `getJiraIssue` (cloudId `nimitz.atlassian.net`, fields `summary, description, customfield_10050, customfield_10049, status, comment, attachment, issuelinks` — `customfield_10050` = **Casos de testes**, `customfield_10049` = Plano de Testes —, `expand: "changelog"`, `responseContentFormat: "markdown"`), links de Confluence da descrição (`searchConfluenceUsingCql` para a rotina), tarefas ligadas. **Reteste:** levantar **todas** as reprovações anteriores (campo "Motivo Reprovação", comentários, relatórios anteriores) — cada uma vira caso.
+
+## Passo 2B — Casos de teste BDD (gerar e gravar no Jira)
+Depois de ler a tarefa (Passo 2), olhar o campo **Casos de testes** (`customfield_10050`):
+- **Com casos** (reteste, ou o analista já escreveu): **não gerar nem mexer**; o Passo 3 parte deles.
+- **Vazio**: gerar os casos e gravar no Jira, sem perguntar (é a única escrita autorizada no Jira — regra 5):
+  1. Invocar a skill **`filt-qa-auto:casos-teste-bdd`** (ferramenta Skill) e seguir §2–§10 dela: bloco oficial + bloco de risco. Ela lê a tarefa por `scripts/tarefa.py` (a mesma chave de API) e o código por `tarefa.py <NMTZ> codigo`.
+  2. Salvar os casos **exatamente como gerados** num `.md` no scratchpad e rodar `python "<pasta da skill casos-teste-bdd>/scripts/enviar_jira.py" <NMTZ> <arquivo.md>` (grava só em `customfield_10050`, cada título num **painel azul**, com backup do campo antes; modo padrão, sem `--adicionar`, pois o campo está vazio). Conferir que a quantidade de títulos gravados bate com a gerada.
+  3. Mostrar à pessoa só a lista de títulos e seguir. Se o envio falhar (sem token, erro de acesso), avisar, guardar o `.md` em `<NMTZ>/casos-bdd.md` e seguir o teste com esses casos.
+- Os casos gerados valem como o campo "Casos de testes" no Passo 3: mesmo número e título, os do bloco de risco inclusive.
+- **Reprovação encontrada depois** continua sendo reportada à pessoa (nada de painel de Reprovações automático aqui).
 
 ## Passo 3 — Plano de casos
 - **Primeiro todos os casos do campo "Casos de testes"**, com o número e o título do Jira (regra 3 de `criterios-de-julgamento.md`); conferir que o plano tem a mesma quantidade. Depois o que faltar de descrição/critérios/comentários entra como ADICIONADO.
@@ -115,6 +125,6 @@ Consumo por sessão para comparar antes/depois: `python ferramentas/medir_consum
 2. **AT com problema → parar e avisar** — o motor faz isso sozinho (⛔ BLOQUEADO) quando uma chamada fica sem resposta por mais de 60 s.
 3. **DF-e**: o motor confere no início; com qualquer documento em PRODUÇÃO não roda. Nunca alterar a configuração de DF-e.
 4. **Banco só leitura** — o motor bloqueia escrita e outro banco. Mudança de dado é sempre pela tela.
-5. **Nada no Jira** — nem comentário, anexo, status ou worklog.
+5. **Nada no Jira** — nem comentário, anexo, status ou worklog. **Única exceção:** os casos BDD gerados no Passo 2B, gravados só no campo Casos de testes e só quando ele estava vazio.
 6. **Regra de negócio passa pela pessoa** — o `esperado` de cada caso vem do que já foi confirmado (tarefa, PO, validação manual). Divergência nova vira pergunta, não regra.
 7. **Sem vídeo e sem print** por padrão; a evidência de falha é texto (tela, avisos, chamadas com erro).
