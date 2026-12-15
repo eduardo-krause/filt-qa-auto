@@ -57,6 +57,8 @@ process.on('unhandledRejection', (e) => { console.log('      (aviso: erro solto 
 
 const linhaCaso = (c) => `${resultado.ICONE[c.status] || ''} ${c.status.padEnd(9)} ${String(c.id).padEnd(6)} ${c.titulo} (${Math.round(c.ms / 1000)}s)`;
 
+setInterval(() => require('./lib/usuarios').sinal(cfg.tarefa), 5 * 60000).unref(); // mantém a reserva de usuários da demanda viva em rodada longa
+
 (async () => {
   const selecionados = selecionar();
   const pastaSuite = path.dirname(path.resolve(arqSuite));

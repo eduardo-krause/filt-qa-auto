@@ -23,4 +23,5 @@ cfg.perfilNavegador = path.join(HOME, '.perfil-chrome', cfg.tarefa);
 cfg.arquivoGravacao = path.join(SESS_DIR, cfg.tarefa + '.gravacao.json');
 cfg.lerSessao = () => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { return {}; } };
 cfg.gravarSessao = (s) => fs.writeFileSync(STATE, JSON.stringify({ ...cfg.lerSessao(), ...s }, null, 2));
+require('../../motor/lib/usuarios').sinal(cfg.tarefa); // renova a reserva de usuários da demanda (se houver)
 module.exports = cfg;

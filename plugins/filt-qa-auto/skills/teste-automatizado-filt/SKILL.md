@@ -42,6 +42,17 @@ Logo ao iniciar, mesmo que o comando venha com argumento, pedir **numa pergunta 
 
 Se a URL citar outra demanda (número `nmtz-` diferente da tarefa), não usar: avisar e pedir a URL certa.
 
+## Passo 0b — Usuários da demanda (logo depois do Passo 0, antes de qualquer login)
+O sistema aceita **um login por usuário**: dois usos ao mesmo tempo derrubam um ao outro. Cada demanda reserva **2 usuários de uma vez** (principal = validação; secundário = permissões/comparação) em `~/.claude/filt-qa/usuarios-em-uso.json`, que todas as sessões leem. **Um comando faz tudo** — reserva, testa o login dos 2 na base e, se algum não entrar, libera pela tela:
+```bash
+node ferramentas/usuarios.js preparar NMTZ-XXXX --url "<URL do AT>" --base "<base do Passo 0>"   # [--demanda NMTZ-Y] p/ AT do épico
+```
+- **exit 0** (`PRONTO`) → seguir. **exit 2** (sem 2 usuários livres) → parar e avisar a pessoa (a mensagem diz quem está com cada um). **exit 3** → algum usuário continua sem entrar: mostrar as linhas e avisar. Nunca usar usuário reservado por outra demanda.
+- Liberação (só quando o login falha): entra com o usuário **`dono`** (conta da pessoa, `"pool": false` — **sempre ele para cadastrar**), Cadastros › Usuários › **Novo**, digita o CPF e sai do campo (o sistema traz o cadastro; se o usuário já existe na base — AT gerado sobre base existente deixa os outros usuários inativos — o mesmo registro é atualizado, sem duplicar), **Tipo de Usuário = Administrador**, Salvar; confere o tipo enviado ao servidor e testa o login de novo.
+- **Sempre Administrador.** Teste que precisa de usuário Normal (permissão): `node ferramentas/usuarios.js tipo NMTZ-XXXX secundario Normal --url ... --base ...` e, no fim, voltar para `Administrador`.
+- Outros comandos: `status` (quem usa o quê), `liberar NMTZ-XXXX` (Passo 8), `importar --senha "SENHA" <cpf> ...` (cadastra CPFs novos no config; entram no sorteio sozinhos).
+- Motor, `run.js`/`browser.js` e o app (adb) já pegam o usuário reservado ("principal"/"secundario" = papéis da demanda). Todo comando renova a reserva; sem sinal há 120 min ela é considerada abandonada.
+
 ## Passo 1 — Carregar as regras (sempre, logo depois do Passo 0)
 1. **Regras de negócio e fluxos:** invocar a skill **`filt-qa-auto:regras-sistema-filt`** (ferramenta Skill) e ler as referências das rotinas que a tarefa toca.
 2. **Regras ainda não publicadas:** `~/.claude/filt-qa/fluxos-novos.md` (`[regra]` = regra confirmada; `[critério]` = critério de julgamento).
@@ -107,6 +118,7 @@ Erro de passo **não** vira resultado da tarefa: corrigir o passo e rodar de nov
 Montar `<NMTZ>/dados.json` (formato em `referencias/relatorio.md`) a partir de `resultados/casos-para-dados-json.json` + casos manuais + bugs (da tarefa e fora) + pontos para a PO, e gerar o PDF com `python ferramentas/relatorio.py <NMTZ>/dados.json`. Parecer **APROVAR** só com todos os casos da tarefa OK. Responder com parecer, falhas (com números), **todos os bugs** e o caminho do PDF.
 
 ## Passo 8 — Encerramento
+- **Liberar os usuários da demanda:** `node ferramentas/usuarios.js liberar NMTZ-XXXX` (também ao desistir ou abandonar a validação).
 - Fluxos novos em `~/.claude/filt-qa/fluxos-novos.md` (tipos acima); `node motor/indice.js` para atualizar o índice por tela; `node motor/mapa.js` para atualizar o mapa das telas (sempre que criar ou consertar passo).
 - Passo genérico criado ou corrigido fica nesta skill — avisar a pessoa (publicar no GitHub só com ok dela).
 

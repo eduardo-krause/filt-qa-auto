@@ -94,7 +94,7 @@ function print(arq) { fs.writeFileSync(arq, execFileSync(ADB, ['exec-out', 'scre
 
 function login(usuario = 'principal') {
   const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'filt-qa', 'config.json'), 'utf8'));
-  const u = cfg.erp.usuarios[usuario];
+  const u = require('../motor/lib/usuarios').credencial(process.env.FILT_QA_TAREFA, usuario);
   campo(0, u.cpf); campo(1, u.senha);
   sh('shell', 'input', 'keyevent', '111'); // fecha o teclado
   tocar('Entrar');

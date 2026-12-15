@@ -38,4 +38,5 @@ cfg.playwrightModulo = () => {
   try { return require(path.join(cfg.playwright.nodeModules, 'playwright')); } catch (e) { return require('playwright'); }
 };
 
+require('./usuarios').sinal(cfg.tarefa); // renova a reserva de usuários da demanda (se houver)
 module.exports = cfg;

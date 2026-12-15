@@ -5,6 +5,7 @@
 //  - se o AT der problema, para com a mensagem para a pessoa corrigir — nunca procura outro AT.
 const cfg = require('./config');
 const tela = require('./tela');
+const usuarios = require('./usuarios');
 
 module.exports = async function login(p, { tarefa, url, base, demanda, usuario = 'principal' }) {
   const numero = (String(tarefa).match(/NMTZ-(\d+)/i) || [])[1];
@@ -27,8 +28,7 @@ module.exports = async function login(p, { tarefa, url, base, demanda, usuario =
     await p.context().clearCookies(); await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
     await p.goto(origem + '/login', { waitUntil: 'networkidle' });
   }
-  const u = cfg.erp.usuarios[usuario];
-  if (!u) throw new Error(`usuário "${usuario}" não existe no config.json`);
+  const u = usuarios.credencial(cfg.tarefa, usuario); // usuário reservado para a demanda (principal/secundario) — nunca um em uso por outra
   await p.fill('#username', u.cpf); await p.fill('#password', u.senha); await p.keyboard.press('Enter');
   await p.locator('.p-dropdown').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
   if (!(await p.locator('.p-dropdown').count())) throw problema(/\/login/.test(p.url()) ? 'login não passou da senha (credencial ou ambiente)' : 'o sistema entrou direto, sem escolher empresa — não dá para garantir a base');
@@ -43,7 +43,7 @@ module.exports = async function login(p, { tarefa, url, base, demanda, usuario =
   p.off('request', ouvir);
   if (/\/login/.test(p.url())) throw problema('não entrou no sistema após escolher a empresa');
   if (!cliente) throw problema('não consegui identificar o banco (CLIENTE_x) no login');
-  const sessao = { tarefa: `NMTZ-${numero}`, base: origem, empresa: base, usuario, cliente, banco: `CLIENTE_${cliente}`, loginEm: new Date().toISOString() };
+  const sessao = { tarefa: `NMTZ-${numero}`, base: origem, empresa: base, demanda: nDemanda ? `NMTZ-${nDemanda}` : undefined, usuario: u.nome, papel: usuario, cliente, banco: `CLIENTE_${cliente}`, loginEm: new Date().toISOString() };
   cfg.gravarSessao(sessao);
   return sessao;
 };

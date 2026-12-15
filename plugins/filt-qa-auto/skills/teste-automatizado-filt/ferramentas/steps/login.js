@@ -40,8 +40,7 @@ module.exports = async (p, args, lib, { cfg }) => {
     await p.goto(base + '/login', { waitUntil: 'networkidle' });
   }
   const quem = args.usuario || 'principal';
-  const u = cfg.erp.usuarios[quem];
-  if (!u) throw new Error(`usuário "${quem}" não existe no config.json (use principal ou secundario)`);
+  const u = require('../../motor/lib/usuarios').credencial(cfg.tarefa, quem); // reservado para a demanda; nunca um em uso por outra
   await p.fill('#username', u.cpf); await p.fill('#password', u.senha); await p.keyboard.press('Enter');
   // o dropdown Empresa às vezes demora a aparecer: espera até 15 s antes de concluir que o login falhou
   await p.locator('.p-dropdown').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
