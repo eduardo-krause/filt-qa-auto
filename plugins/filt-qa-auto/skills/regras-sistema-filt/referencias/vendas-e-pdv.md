@@ -105,7 +105,7 @@
 - Copiar gera pedido Pendente sem forma de pagamento. Forma que não aparece: conferir natureza e `PESSOA_FORMA_PAGAMENTO` (o pedido usa a interseção).
 - Cartão no carrinho exige Crédito/Débito e parcelamento; formas são cards `.item-forma-pagamento`.
 - Toast "Venda #N Salva com sucesso" cobre o GERAR NOTA. Cliente com limite negativo abre "Informações importantes do cliente" sobre as Condições de Venda.
-- Regra DESCONTO MÁXIMO usa `ITEM_FILIAL_VALORES.PERCENTUAL_DESCONTO_MAXIMO`. A validade do item na busca exige preço: item copiado nasce sem preço (salvar o preço abre "Replicar alterações").
+- Regra DESCONTO MÁXIMO usa `ITEM_FILIAL_VALORES.PERCENTUAL_DESCONTO_MAXIMO`. O item só aparece na busca com preço: item copiado nasce sem preço (salvar o preço abre "Replicar alterações").
 - Faturamento com antecipação: aviso "Existem pedidos com antecipações cadastradas." cobre o Gerar Nota.
 - Títulos de uma nota: `NOTA_FISCAL_DOCUMENTO_FINANCEIRO` (número do documento se repete). Nota ↔ pedido: `NOTA_FISCAL_ITEM.ID_PEDIDO_ITEM` (`NOTA_FISCAL.ID_PEDIDO` vem vazio).
 
