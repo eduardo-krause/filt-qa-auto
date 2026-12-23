@@ -64,3 +64,8 @@ Nunca gravar CPF, senha ou dados de banco fora do `~/.claude/filt-qa/config.json
 - **Banco só leitura**; nada é gravado direto no banco. **Nada vai para o Jira.**
 
 Detalhes de uso: [`SKILL.md`](plugins/filt-qa-auto/skills/teste-automatizado-filt/SKILL.md) · como escrever suíte e passo: [`escrever-suite.md`](plugins/filt-qa-auto/skills/teste-automatizado-filt/referencias/escrever-suite.md)
+
+## Enviar melhorias
+
+Rode `/filt-qa-auto:enviar-melhoria`: o Claude junta as suas mudanças locais, revisa e abre o pull request. Só o dono do repositório aprova.
+É preciso ter o git e o GitHub CLI instalados, com `gh auth login` feito.
