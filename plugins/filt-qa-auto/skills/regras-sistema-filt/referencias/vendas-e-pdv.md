@@ -58,7 +58,7 @@
 
 ## Relatórios de vendas
 - **Pedido de Venda** (`/vendas/relatorios/pedido-venda`): Empresa já vem; "Adicionar Todos" põe todas as filiais; Tipo Sintético/Analítico/Antecipação (radio). Antecipação mostra antes "Data Acerto" e "% Antecipação/Mês" — achar as datas pelo rótulo. Status = `p-autocomplete#status` múltiplo. Agrupar por Pessoa/Data de Emissão (padrão)/Vendedor (+ Item no Sintético). Filtro "Pago/A Pagar"; datas de emissão obrigatórias. Limpar apaga o Estabelecimento. API `POST /api/relatorio/pedido-venda` (modoRelatorio SINTETICO|ANALITICO|ANTECIPACAO, agrupador DATA_EMISSAO|ITEM|PESSOA|VENDEDOR; devolve `pedidoPago`). Vários estabelecimentos = uma aba por estabelecimento; exportar Analítico leva todos, Sintético/Antecipação só um. Exportar no ⋮ › "Download em PDF/CSV".
-- **Ordem de Entrega** (`/vendas/relatorios/ordem-entrega`): filtro lateral (`data-title="Filtrar"`); autocompletes estabelecimento (múltiplo), cliente, vendedor, marca, grupoItens, item, naturezaOperacao, grupoCredito (Marca/Grupo limitam o Item); datas `input[name=dataEmissaoInicialPedido|dataEmissaoFinalPedido|dataEmissaoInicialOrdem|dataEmissaoFinalOrdem]`; `#filtro-numero-pedido`; Situação "Todos/Pendente/Entregue". API `POST /api/relatorio/ordem-entrega` (resposta `estabelecimento[].pedidos[].ordensEntrega[].itens[]`). ⋮ `button#dropdown-help` → "Download PDF" (`.../imprimir`) / "Download em CSV" (`.../csv`), arquivos "Ordens de entrega.*". A tela não tem totalizadores (Total Entregue, Pendente, Sem Ordem e Geral só no PDF). Banco: `PEDIDO_SOLICITACAO_ENTREGA` + `_ITEM` + `PEDIDO`.
+- **Ordem de Entrega** (`/vendas/relatorios/ordem-entrega`): filtro lateral (`data-title="Filtrar"`); autocompletes estabelecimento (múltiplo), cliente, vendedor, marca, grupoItens, item, naturezaOperacao, grupoCredito (Marca/Grupo limitam o Item); datas `input[name=dataEmissaoInicialPedido|dataEmissaoFinalPedido|dataEmissaoInicialOrdem|dataEmissaoFinalOrdem]`; `#filtro-numero-pedido`; Situação "Todos/Pendente/Entregue/Sem Ordem". API `POST /api/relatorio/ordem-entrega` (resposta `estabelecimento[].pedidos[].ordensEntrega[].itens[]`). ⋮ `button#dropdown-help` → "Download PDF" (`.../imprimir`) / "Download em CSV" (`.../csv`), arquivos "Ordens de entrega.*". A tela não tem totalizadores (Total Entregue, Pendente, Sem Ordem e Geral só no PDF). Banco: `PEDIDO_SOLICITACAO_ENTREGA` + `_ITEM` + `PEDIDO`.
 - **Clientes** (`/vendas/relatorios/clientes`; Carteira de Clientes = `/vendas/relatorios/carteira-cliente`): filtro abre sozinho e cobre o menu e o botão da filial (fechar `.p-sidebar-active .p-sidebar-close` antes). Download PDF/XLSX no ⋮, desabilitados antes de filtrar. API `POST /api/relatorio/clientes` (pessoas[], inativo, tipoEndereco, tipoPessoa, exibir{}, diaMesAniversarioInicial/Final, ordenarPor). Campo Pessoa só oferece ativas; "Inativo = Somente" só traz inativos sem Pessoa informada. Campos dia/mês (dd/mm) embaralham com digitação rápida: digitar uma tecla por vez (~250 ms) e conferir o valor.
 
 ## PDV
@@ -70,3 +70,22 @@
 - Cartão: "Cobrança via cartão" TEF/Manual (`#cobranca button`, ativo = `active`); Manual pede Operadora, Bandeira, NSU, Código de autorização, Conta contábil.
 - Pré-venda: F2 ou Alt+P → `/ponto-de-venda/app/pre-venda`; Shift+N = nova (Pessoa, Vendedor, `#pesquisaItem`) → Salvar. Faturar: marcar a linha → Shift+Enter (cliente bloqueado). Sair sem concluir deixa `PRE_VENDA.STATUS = EM_FATURAMENTO` e ela some da lista. Sem PERMITE_FATURAR_PRE_VENDA o Faturar fica desabilitado e Shift+Enter mostra "Acesso negado".
 - Barraca: terminais só nas filiais 3–10 (filial 3 = CAIXA/VENDAS - SLG); SiTef em 127.0.0.1 (TEF não testável).
+
+## Ordem de Entrega: "Sem Ordem", similar e exportações
+- Sem Ordem (`SEM_ORDEM`) desabilita e limpa a Previsão de Entrega da Ordem; linhas de saldo vêm sem ordem/entrega/nota. Total Sem Ordem só com Todos/Sem Ordem. "Agrupar por" só muda o título do grupo no PDF; com Todos/Sem Ordem + Data de Solicitação o PDF deu 400.
+- Item atendido por similar com conversão: o saldo Sem Ordem usa a Qtd Restante da tela do pedido (10 − 4 × 2 = 2); não é erro.
+- CSV traz datas de emissão/solicitação um dia antes, e o PDF mostra `ID_ITEM_FILIAL` como código do item (igual em produção).
+- Filial sem estoque: o pedido aprova, mas "Qtd a Entregar" fica desabilitado.
+- Desconto acima do limite (regra "Desconto Vendas") leva o pedido a ANALISE; a Aprovação pode não listá-lo para o usuário.
+- Pedido na filial sem configuração de SiTef: 400 NullPointerException em `configuracao-sitef/find-by-filial-logada`, sem efeito visível.
+
+## Relatório Vendas por Representante (`/vendas/relatorios/venda-representante`)
+- API `POST /api/relatorio/venda-representante`. O ⋮ só aparece depois de Filtrar, com o painel fechado (PDF Analítico, PDF Sintético, CSV em UTF-8 com `;` e vírgula decimal).
+- "Considerar devoluções de vendas" inclui as devoluções mesmo sem escolher a natureza. Limpar apaga a Empresa, e sem ela a API não é chamada.
+
+## Pedido de Compra
+- Relatório `/compras/relatorios/pedido-compra` (`POST /api/relatorio/pedido-compra`, `.../imprimir`); ⋮ só tem Imprimir. Filtro "Nº pedido fornecedor" `#numeroPedidoFornecedor`. Banco: `PEDIDO` com `TIPO_PEDIDO='COMPRA'`.
+- Cancelar pelo cadastro: ⋮ › Cancelar pergunta se gera nova solicitação; só "Sim" abre a justificativa e cancela.
+
+## PDV: campos
+- Preço unitário é bloqueado. Pix manual exige Conta Pix (`p-autocomplete#contaPix`). Vendedor: `p-autocomplete#selecao-vendedor`.

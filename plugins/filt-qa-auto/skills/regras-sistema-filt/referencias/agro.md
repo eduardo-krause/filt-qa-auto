@@ -25,3 +25,12 @@
 
 ## Cereais
 - Regra de Cobrança de Serviços (`/romaneio/regra-cobranca-servicos`): multiselects Cereais/Safras/Natureza (clicar no painel); Serviço pode ficar desabilitado; Vigência só por clique nos dias; Desconto de umidade obrigatório com Cobrar secagem = Sim (sem TIPO_DESCONTO na base, marcar "Não"); salvar pede "Sim".
+
+## Devolução de Embalagens de Defensivos (`/reag/devolucao-embalagem-agrotoxico/form`)
+- Escolher a Pessoa antes do Estabelecimento (escolher a pessoa limpa o estabelecimento). Notas Fiscais só habilita com os dois; Carregar só com Recebedor e Data.
+- Busca de notas: `POST /api/fiscal/nota-fiscal/complete-by-embalagem-defensivo-pendente` (opção "série | número").
+- Na listagem o filtro Estabelecimento é obrigatório e só grava o valor escolhido pela seta.
+- Quantidade devolvida maior que a da nota: avisa divergência, salva e grava devolvida 0 (regra pendente com a PO).
+
+## Receituário no pedido
+- A Busca de Receituário Padrão usa o nome comercial do agrotóxico do item; a opção traz a cultura. Sem Equipamento e Receituário o Confirmar fica desabilitado, sem mensagem.
