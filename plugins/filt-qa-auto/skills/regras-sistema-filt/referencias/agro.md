@@ -34,3 +34,6 @@
 
 ## Receituário no pedido
 - A Busca de Receituário Padrão usa o nome comercial do agrotóxico do item; a opção traz a cultura. Sem Equipamento e Receituário o Confirmar fica desabilitado, sem mensagem.
+
+## Configuração do receituário (`/reag/configuracao`)
+- Tipo de Aplicação, Nível de Dose e de Calda, "Obriga Equipamento de Aplicação?" → `CONFIGURACAO_REAG`. Receituário Padrão (`/viasoft/receituario-padrao`) é só leitura.

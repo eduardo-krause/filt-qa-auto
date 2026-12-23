@@ -53,3 +53,27 @@
 - `/fiscal/pessoa`: `#filtro-fantasia` / `#filtro-nome` (máx. 60), `POST /api/fiscal/pessoa/page`; a grade não permite arrastar colunas. Complemento principal = `PESSOA_COMPLEMENTO.COMPLEMENTO_PRINCIPAL`.
 - O form pode abrir com tutorial (introjs) cobrindo os campos; fechar em `.introjs-skipbutton`.
 - Autocomplete de Pessoa só lista ativas; com nomes iguais a opção traz o CNPJ colado na frente.
+
+## Pessoa: cadastro novo e complementos
+- Obrigatórios além de CPF/Nome: Perfil tributário, E-mail principal, E-mail documento eletrônico e endereço principal (CEP, Logradouro, Número, Bairro, Cidade, Telefone). CEP inexistente limpa o endereço.
+- Sair do CPF/CNPJ abre "Consulta CPF/CNPJ - Receita Federal" (`GET /api/viasoft/documento/cnpj|cpf?doc=&uf=`; sem UF não volta IE; cache por documento+UF). A UF informada filtra as IEs; sem IE ativa o complemento não deve ficar "Contribuinte" com IE vazia (regras confirmadas). Na edição o documento fica bloqueado. UF e cidade ficam em `VIASOFT`.
+- Complementos: um accordion cada, abas em `p-tabview#dadosAdicionais-<i>`; `#indicadorInscricaoEstadual` (1 Contribuinte, 2 Isento, 3 Produtor Rural, 9 Não Contribuinte); com `#inscricaoProdutor-<i>` preenchida, Funrural é obrigatório.
+- Atribuição "Consumidor Final" troca as demais e limpa o CPF; "Transportadora" abre RNTRC obrigatório.
+- Listagem só tem Gestão e Remover; inativar é pelo ⋮ do formulário.
+- "Campos obrigatórios" = `app-validation-list`; fechar em `.limpar a.pi-times`.
+- Fazendas (`/produtor-rural/fazenda/form`): `#Proprietario`, Adicionar Complemento (indicador Produtor Rural), `#nome`, `#areaTotal`.
+
+## Usuários e permissões customizadas
+- Novo usuário: CPF + Tab preenche nome e e-mail. Usuário Normal sem grupo não entra; salvar como Administrador apaga os grupos.
+- Login de um usuário derruba as outras sessões dele. Gerar AT sobre base existente inativa os outros usuários: abrir e Salvar o usuário libera.
+- Permissões Customizadas: Adicionar → Filial → Menu → arrastar a ação para "Tem Acesso"/"Não Tem Acesso" (grava `USUARIO_ACAO` já no Salvar do diálogo).
+- Permissões são carregadas ao abrir a página: mudança só vale depois de recarregar. Administrador sempre executa.
+- Em Grupo de Usuários, a seção das ações vem recolhida e Incluir liga Visualizar junto. `menu`/`ação` ficam no schema `VIASELL`.
+
+## Outros cadastros
+- Centro de Resultado: clicar no detalhe da árvore; Ativo/Inativo por filial (`CENTRO_RESULTADO_DETALHE_FILIAL`), bloqueado em registro padrão ou com saldo.
+- Natureza é por filial: para reaproveitar em outra, Novo → tipo e descrição → "Sugestão de Natureza já Cadastrada" → Salvar.
+- Alterar preço na Tabela de Preço abre "Replicar alterações". A coluna "Preço tabela" grava `TABELA_PRECO_ITEM_FILIAL.VALOR_VENDA`, que vai para `PEDIDO_ITEM.VALOR_VENDA_TABELA_PRECO` e para a nota.
+- Grupo de item: salvar precificação alterada abre "Replicar alterações" e "Filial destino".
+- ICMS ST: tributação nova com CST 10; MVA/alíquota no item (aba ICMS ST); exige CEST filtrado pelo NCM. A tributação "Padrão" não é editável. Sem regra para o tipo da natureza, o Adicionar do item fica desabilitado.
+- API Pública (`/master/api-publica`): a tela solicita a chave (aprovação externa); ⋮ › Ver Chave mostra uma única vez. No gateway, o corpo é validado antes do tenant.

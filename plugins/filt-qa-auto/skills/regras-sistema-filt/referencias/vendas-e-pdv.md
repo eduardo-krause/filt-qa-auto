@@ -89,3 +89,52 @@
 
 ## PDV: campos
 - Preço unitário é bloqueado. Pix manual exige Conta Pix (`p-autocomplete#contaPix`). Vendedor: `p-autocomplete#selecao-vendedor`.
+
+## Concorrência e trava de edição do pedido
+- Versão em `PEDIDO.VERSAO_REGISTRO`. Trava de faturamento em `PEDIDO_FATURAMENTO_TRAVA` (DATA_HORA em UTC; sem renovação cai em ~3 min; fechar a aba remove); enquanto alguém fatura, os botões da ordem e o Faturamento Total dos outros ficam bloqueados.
+- Trava de edição em `PEDIDO_EDICAO_TRAVA`: tela bloqueada = atributo `inert` (não há `disabled`) e aviso `.aviso-edicao-bloqueada`; Auditoria fica liberada. Trava abandonada expira em ~2 min e a tela bloqueada assume sozinha (verifica a cada 15 s).
+- GERAR NOTA de venda futura só abre a nota provisória (não emite); com ela aberta, o Salvar de outro usuário é barrado ("sendo faturado por").
+
+## Pedido: detalhes confirmados
+- Aba FATURAMENTO só lista ordens de pedidos com validade vazia ou >= hoje. Ordens agrupadas por cliente e recolhidas (expandir pelo chevron).
+- "ENTREGA TOTAL" só aparece em pedido aprovado sem ordem; "Faturamento Total" quando as ordens cobrem todo o saldo, senão "Adicionar" (o texto do botão chega depois de chamada assíncrona). O assistente é um `p-sidebar` que existe mesmo fechado.
+- Seções recolhidas do carrinho (Operação, Frete, Faturamento) ficam com altura 0: abrir pelo título antes de clicar. Observações (`#observacoesPedido`) fica somente leitura com ordem criada.
+- Data pagamento é obrigatória também à vista; trocar o parcelamento limpa a data. Vendedor só lista quem está em `PESSOA_VENDEDOR`.
+- Editar pedido aprovado volta para Pendente e apaga as ordens ainda não faturadas. Na edição, item incluído vira linha nova; quantidade acima do saldo da linha na ordem dá "Quantidade restante não pode ser negativa".
+- Salvar recalcula os vencimentos a partir de hoje; passando da data de pagamento, recusa ("A Data de Vencimento não pode ser superior a Data de Pagamento"). Na abertura com Duplicata, o Confirmar falha sem aviso na tela nesse caso.
+- Copiar gera pedido Pendente sem forma de pagamento. Forma que não aparece: conferir natureza e `PESSOA_FORMA_PAGAMENTO` (o pedido usa a interseção).
+- Cartão no carrinho exige Crédito/Débito e parcelamento; formas são cards `.item-forma-pagamento`.
+- Toast "Venda #N Salva com sucesso" cobre o GERAR NOTA. Cliente com limite negativo abre "Informações importantes do cliente" sobre as Condições de Venda.
+- Regra DESCONTO MÁXIMO usa `ITEM_FILIAL_VALORES.PERCENTUAL_DESCONTO_MAXIMO`. A validade do item na busca exige preço: item copiado nasce sem preço (salvar o preço abre "Replicar alterações").
+- Faturamento com antecipação: aviso "Existem pedidos com antecipações cadastradas." cobre o Gerar Nota.
+- Títulos de uma nota: `NOTA_FISCAL_DOCUMENTO_FINANCEIRO` (número do documento se repete). Nota ↔ pedido: `NOTA_FISCAL_ITEM.ID_PEDIDO_ITEM` (`NOTA_FISCAL.ID_PEDIDO` vem vazio).
+
+## Situação Pago do pedido
+- Parcialmente entregue fica `PAGO=1` quando os títulos das notas estão quitados e total − entregue com nota − reservado das antecipações ≤ 0. Recalculado por `/recalcular-situacao-pago` após salvar/finalizar e ao abrir o carrinho; o Concluir da edição parcial não chama. Histórico em `PEDIDO_AUD` + `REVINFO` (UTC).
+
+## Aprovação: hierarquia
+- Só lista pedidos para usuário de grupo na Sequência Regras (Configurações › Vendas › Sequência Regras → `REGRA_VALIDACAO_GRUPO_USUARIO_HIERARQUIA`); com sequência, a próxima regra só nasce depois de aprovada a anterior. A linha fica na sanfona da regra, recolhida.
+
+## Rentabilidade do pedido
+- `/vendas/configuracao-venda`, `p-checkbox#exibeRentabilidadePedido`. Só calcula ao adicionar item; precisa de fórmula "Margem de Lucro do Pedido" (`MARGEM_LUCRO_PEDIDO`) vinculada na Precificação da filial. Grava `PEDIDO.RENTABILIDADE_DO_PEDIDO` e `PEDIDO_ITEM.PERCENTUAL_MARGEM_RENTABILIDADE`.
+- "Visualizar Rentabilidade do Pedido" é uma ação no menu do pedido e outra no do relatório; sem ela aparece ***. Permissão customizada do usuário sobrepõe a do grupo.
+
+## Ordem de entrega com similar
+- `ITEM_SIMILAR` (TIPO_CONVERSAO, FATOR_CONVERSAO). No diálogo, a seta da linha abre os similares; grava `PEDIDO_SOLICITACAO_ENTREGA_ITEM` com o item do similar.
+- Saldo 4 = em trânsito a entregar (3 = a receber). Ordem: original disponível +q e a entregar −q; similar disponível −q×fator e tipo 4 +q×fator; a remessa baixa físico e tipo 4 do similar.
+
+## Defensivo no pedido e no faturamento
+- O número de aplicações fica no modal "Defensivo" (vem 1, quantidade a tratar 0 até salvar). O faturamento tem a etapa "Assinatura digital". "Embalagem para conversão do receituário" grava `ITEM_EMBALAGEM` (UTILIZA_PARA = AGROTOXICO) e multiplica a quantidade do receituário.
+- Restrição por UF: `reag/reag-agrotoxico-uf-restricao/estados-restritos-agrotoxico?id=<ID_REAG_AGROTOXICO>`.
+
+## PDV: cupom, contingência e histórico
+- Menu F2: Venda Alt+V, Pré-venda Alt+P, Consultar item Alt+I, Consultar pessoas Alt+L, Movimentação de caixa Alt+O, Histórico de cupom Alt+H; "Tipo de emissão" (`#emission-type`) grava na **filial** e afeta todos os usuários.
+- Histórico (`/ponto-de-venda/app/historico-cupom`): abre no dia atual; `get-cupons-paginado` aceita idTerminalPdv, idPessoaVendedor e `sort=status|vendedor|pessoa|dataEmissao|valor|cupomFiscal`. Ações por linha no ⋮ (Reenviar, Imprimir, Cancelar cupom, Reimprimir comprovante).
+- Cancelar: código do supervisor → motivo (marcar o círculo do rádio, não o texto) → Confirmar → `cancelar-nfce/{id}`; status 135, situação 3, estoque desfeito. Ação `PERMITE_CANCELAR_CUPOM` no menu Processos › PDV › Abrir PDV.
+- Contingência fica sem STATUS; Reenviar transmite (100). Rejeição abre "Alerta" com "Ir para nota fiscal". Reproduzíveis em homologação: cliente com CNPJ do emitente (220), de outra UF (707).
+- `PDV_VENDA`: uma linha por NFC-e do PDV (inclusive rejeitada, contingência e pré-venda). `NOTA_FISCAL.ID_PESSOA_VENDEDOR` aponta para `PESSOA_VENDEDOR`.
+- Caixa (`/vendas/pdv`): Vendedor PDV = Padrão / Seleciona / Usuário Logado; cadastro exige Modelo, Série, Conta Caixa, contas de sobra/falta e Vendedor Padrão (ligado a um usuário).
+- Inutilizar NFC-e: rejeitada pela nota (⋮ › Inutilizar Documento); em contingência por `/fiscal/controle-inutilizacao-dfe`.
+- "Rejeição ... Identificação do Destinatário" na venda padrão = cadastro CONSUMIDOR FINAL sem a atribuição "Consumidor Final".
+- Em AT, número de NFC-e já usado por outro ambiente volta 206, 539 ou "Autorizado" com data antiga: conferir `DATA_AUTORIZACAO` antes de usar o cupom.
+- Venda concluída navega para `/ponto-de-venda/impressao-cupom` (em branco no headless; voltar com history.back). Toasts do PDV não são p-toast.

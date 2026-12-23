@@ -54,3 +54,14 @@ O sistema grava o médio arredondado em **6 casas** mesmo o campo sendo `decimal
 - Formação de Preço mostra "Valor Aquisição" = último (`VALOR_UNITARIO_AQUISICAO`), não o médio.
 - **CT-e com várias notas**: o valor é rateado **uma vez entre todas as linhas de todas as notas** pelo tipo de rateio (todas precisam ter o mesmo; misturar é bloqueado). Bateu exato para valor, quantidade, peso líquido e peso bruto, edição de CT-e, exclusão e CT-e retroativo (recalcula a cadeia). Item sem peso recebe 0. `exemplos/sim_valor_medio.py` do skill já rateia assim (29/30 itens OK; CHAPÉU é dado antigo). Itens de teste QA11599 ITEM A–E (ID_ITEM 30–34 / IF 75–79) e suas notas foram excluídos a pedido do usuário em 28/09/2026.
 - Devolução de venda futura **não** altera o médio (não há entrada física); devolução de venda entra pelo médio vigente na data da venda de origem; devolução de remessa entra pelo médio da época da remessa.
+
+## Fórmula do valor de aquisição (tipo `VALOR_AQUISICAO`)
+- Cadastros › Fórmulas: Novo pede o Tipo (bloqueado depois); montar clicando em `li.formula-variavel` e `li.formula-operador`. Excluir fórmula vinculada oferece inativar.
+- Vínculo `ID_FORMULA_VALOR_AQUISICAO` no item, no grupo (sobe pelos pais) ou na filial da nota, nessa precedência; sem vínculo usa a regra fixa.
+- A fórmula vigente vale para todo recálculo (regra confirmada): nota retroativa recalcula as posteriores; excluir/cancelar a última compra volta à anterior pela fórmula vigente.
+- A coluna Valor Aquisição da Formação de Preço e o card Última compra calculam pela fórmula no momento da consulta. Formação de Preço não lista matéria-prima.
+
+## Recálculo e consultas
+- Recálculo de estoque refaz saldo físico e disponível; não altera lote nem custo médio; disponível ignora pedido cancelado.
+- Consulta Estoque: Saldo = Físico − A entregar + A receber (tipos 5 e 3); "A aprovar" soma pedidos em análise de todas as filiais; o valor médio exige a ação "Visualizar Custo Médio". ⋮ › Download XLSX.
+- Card Última compra ignora transferência, devolução, compra futura, nota sem estoque e cancelada; só a filial logada.
