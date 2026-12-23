@@ -11,7 +11,7 @@ async function iniciar() {
   if (await ativo()) return port;
   fs.mkdirSync(cfg.perfilNavegador, { recursive: true });
   const extra = process.platform === 'win32' ? [] : ['--no-sandbox', '--disable-dev-shm-usage'];
-  const ch = spawn(cfg.playwright.chrome, ['--headless=new', ...extra, `--remote-debugging-port=${port}`, `--user-data-dir=${cfg.perfilNavegador}`, '--window-size=1600,900', 'about:blank'], { detached: true, stdio: 'ignore', windowsHide: true });
+  const ch = spawn(process.env.FILT_QA_CHROME || cfg.playwright.chrome, [...(process.env.FILT_QA_VISIVEL ? [] : ['--headless=new']), ...extra, `--remote-debugging-port=${port}`, '--no-first-run', '--no-default-browser-check', `--user-data-dir=${cfg.perfilNavegador}`, ...(process.env.FILT_QA_VISIVEL ? ['--start-maximized'] : ['--window-size=1600,900']), 'about:blank'], { detached: true, stdio: 'ignore', windowsHide: !process.env.FILT_QA_VISIVEL });
   ch.unref();
   for (let i = 0; i < 40 && !(await ativo()); i++) await new Promise((r) => setTimeout(r, 300));
   if (!(await ativo())) throw new Error('não consegui abrir o navegador (confira playwright.chrome no config.json)');
@@ -36,7 +36,9 @@ async function conectar() {
   // diálogo nativo do navegador (alert/confirm/"sair da página?") trava a aba se ninguém responder: aceitar sempre
   ctx.on('page', (np) => np.on('dialog', (d) => d.accept().catch(() => {})));
   p.on('dialog', (d) => d.accept().catch(() => {}));
-  await p.setViewportSize({ width: 1600, height: 900 });
+  // visível (painel ao vivo): tela cheia de verdade, sem forçar tamanho; invisível: 1600x900 fixo
+  if (!process.env.FILT_QA_VISIVEL) await p.setViewportSize({ width: 1600, height: 900 });
+  else await p.bringToFront().catch(() => {});
   return { navegador: b, contexto: ctx, p };
 }
 

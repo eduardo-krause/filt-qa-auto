@@ -21,6 +21,8 @@ if (!arqSuite) { console.log('uso: node executar.js <suite.js> [--listar] [--cas
 const suite = require(path.resolve(arqSuite));
 if (!suite.tarefa || !Array.isArray(suite.casos)) { console.log('ERRO: a suíte precisa exportar { tarefa, at, casos: [...] } (ver modelos/suite-modelo.js)'); process.exit(2); }
 
+// painel: URL/base escolhidas por quem está rodando (e, se o AT for de outra tarefa, o número dele em demanda — confirmado no painel)
+if (process.env.FILT_QA_AT) { try { suite.at = { ...(suite.at || {}), ...JSON.parse(process.env.FILT_QA_AT) }; } catch (e) {} }
 // a tarefa da suíte define sessão, porta e perfil do navegador (antes de carregar a configuração)
 process.env.FILT_QA_TAREFA = suite.tarefa;
 const cfg = require('./lib/config');
@@ -66,6 +68,7 @@ setInterval(() => require('./lib/usuarios').sinal(cfg.tarefa), 5 * 60000).unref(
   const pastasPassos = [path.join(__dirname, '..', 'passos'), path.join(pastaSuite, 'passos')];
   const r = { tarefa: suite.tarefa, titulo: suite.titulo, at: suite.at, inicio: new Date().toISOString(), casos: [], ms: 0 };
   const t0 = Date.now();
+  const av = require('./lib/aovivo'); av.reiniciar({ tarefa: suite.tarefa, titulo: suite.titulo, url: suite.at.url, base: suite.at.base, casos: selecionados.map((x) => ({ id: String(x.id), titulo: x.titulo })) });
   const salvar = () => { r.ms = Date.now() - t0; return resultado.gravar(pastaSaida, r); };
 
   const { p } = await navegador.conectar();
@@ -96,6 +99,7 @@ setInterval(() => require('./lib/usuarios').sinal(cfg.tarefa), 5 * 60000).unref(
     if (caso.manual || typeof caso.executar !== 'function') { c.status = 'PULADO'; c.motivo = 'manual: ' + (caso.manual || 'caso sem executar()'); resultados.set(c.id, c); console.log(linhaCaso(c)); continue; }
     const dep = [].concat(caso.depende || []).map(String).find((d) => !resultados.has(d) || resultados.get(d).status !== 'OK');
     if (dep) { c.status = 'PULADO'; c.motivo = `depende do caso ${dep}, que não deu OK`; resultados.set(c.id, c); console.log(linhaCaso(c)); continue; }
+    av.emitir({ tipo: 'caso', caso: c.id, titulo: c.titulo });
     const t = contexto.criar({ p, suite, caso: c, pastasPassos, guardadosDe: (id) => (resultados.get(String(id)) || {}).guardados });
     const limiteCaso = (suite.limiteCasoMin || 10) * 60000;
     let relogio;
@@ -119,12 +123,13 @@ setInterval(() => require('./lib/usuarios').sinal(cfg.tarefa), 5 * 60000).unref(
     // sem conferência → ERRO; conferência com { continuar: true } que deu errado → FALHOU
     contexto.statusFinal(c, t.registro.conferencias);
     Object.assign(c, { passos: t.registro.passos, conferencias: t.registro.conferencias, guardados: t.registro.guardados, notas: t.registro.notas, ms: Date.now() - ini });
-    resultados.set(c.id, c);
+    if (av.foiParado()) r.interrompido = r.interrompido || 'PARADO pelo painel';
+    resultados.set(c.id, c); av.emitir({ tipo: 'caso-fim', caso: c.id, status: c.status, ms: c.ms, erro: c.erro });
     console.log(linhaCaso(c) + (c.status !== 'OK' ? `\n      ↳ ${c.erro}${c.parouEm ? `  [passo: ${c.parouEm}]` : ''}` : ''));
     salvar();
     if (tem('--parar') && c.status !== 'OK') { r.interrompido = r.interrompido || `--parar: caso ${c.id} deu ${c.status}`; }
   }
-  const arqs = salvar();
+  const arqs = salvar(); av.emitir({ tipo: 'fim', interrompido: r.interrompido || null });
   await banco.fechar();
   if (r.interrompido) console.log('⛔ Interrompido: ' + r.interrompido);
   console.log('Detalhe: ' + arqs.md);

@@ -97,10 +97,12 @@ Regra de negócio que **não** estiver nessas fontes não é deduzida da tela: p
 ## Passo 5 — Rodar
 ```bash
 node motor/executar.js <suite.js> --listar        # conferir a lista
-node motor/executar.js <suite.js>                 # tudo (em segundo plano: run_in_background, sem ficar consultando)
+bash motor/rodar-ate-o-fim.sh <suite.js> [caso]   # PADRÃO: tudo, em segundo plano (run_in_background), retomando sozinho se cair
+node motor/executar.js <suite.js>                 # uma passada só (não usar como rodada completa)
 node motor/executar.js <suite.js> --casos R01     # só esse (e o que ele precisa)
 node motor/executar.js <suite.js> --de 7 --parar  # a partir do 7, parando no 1º problema
 ```
+**Sem pausas até o PDF (regra da pessoa):** depois que os testes começam, o trabalho só para quando o PDF do Passo 7 estiver gerado. Não parar nem pedir ok por AT lento, timeout, rede, ⛔ BLOQUEADO de ambiente, rodada morta por memória, caso falhando ou caso difícil: retomar sozinho do caso que parou (o `rodar-ate-o-fim.sh` faz isso; se o processo for morto, soltar de novo `--de <caso>`), testar tudo, fazer os manuais e a análise, gerar o PDF e só então responder. Caso que bloquear 3 vezes seguidas é pulado, entra no relatório como não testado com o motivo, e é tentado mais uma vez no fim. Avisar a pessoa só em uma linha por queda, sem perguntar. Exceções que continuam parando: DF-e em PRODUÇÃO, sessão derrubada pelo mesmo usuário e dúvida de regra de negócio (Passo 3).
 O terminal mostra uma linha por caso; o detalhe está em `resultados/ultimo.md`. Ler só o trecho dos casos que não deram OK.
 
 ## Passo 6 — Analisar cada resultado (o julgamento é sempre meu)
@@ -137,7 +139,7 @@ Consumo por sessão para comparar antes/depois: `python ferramentas/medir_consum
 
 ## Regras invioláveis (resumo — completas em `referencias/criterios-de-julgamento.md`)
 1. **Só o AT da própria tarefa** — o login recusa URL de outra demanda ou de produção.
-2. **AT com problema → parar e avisar** — o motor faz isso sozinho (⛔ BLOQUEADO) quando uma chamada fica sem resposta por mais de 60 s.
+2. **AT com problema → avisar em uma linha e continuar** — o motor marca ⛔ BLOQUEADO quando uma chamada fica sem resposta e o `rodar-ate-o-fim.sh` retoma sozinho; nunca trocar de AT.
 3. **DF-e**: o motor confere no início; com qualquer documento em PRODUÇÃO não roda. Nunca alterar a configuração de DF-e.
 4. **Banco só leitura** — o motor bloqueia escrita e outro banco. Mudança de dado é sempre pela tela.
 5. **Nada no Jira** — nem comentário, anexo, status ou worklog. **Única exceção:** os casos BDD gerados no Passo 2B, gravados só no campo Casos de testes e só quando ele estava vazio.

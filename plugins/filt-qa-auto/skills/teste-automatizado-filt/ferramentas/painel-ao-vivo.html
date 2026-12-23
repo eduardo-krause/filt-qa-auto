@@ -1,0 +1,447 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel de testes</title>
+<style>
+:root{--bg:#0a0f1d;--s1:#111a2f;--s2:#16213b;--s3:#1c2947;--bd:#222f4d;--bd2:#2d3d63;--tx:#e8edf8;--mu:#8e9bb8;--mu2:#6b7899;
+ --az:#6aa5ff;--azb:#16294d;--ok:#35d49a;--okb:#0f3a2c;--er:#ff6b7a;--erb:#401a24;--wa:#f6bf4b;--wab:#3a3014;
+ --r:14px;--sh:0 10px 30px #0006}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 70% -10%,#16264a55,transparent),var(--bg);color:var(--tx);font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3860;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+/* ===== topo fixo ===== */
+.top{position:sticky;top:0;z-index:50;background:#0a0f1dd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.bar1{display:flex;align-items:center;gap:14px;padding:12px 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6aa5ff,#7c5cff);display:grid;place-items:center;font-style:normal;font-size:16px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover:not(:disabled){background:var(--s3);border-color:#3c4f7e}.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.go{background:linear-gradient(180deg,#1d8a62,#146b4c);border-color:#2bb585;box-shadow:0 4px 14px #1a8a6244}.btn.go:hover:not(:disabled){background:linear-gradient(180deg,#22a073,#18805a)}
+.btn.stop{background:#4a1a25;border-color:#8a2f3d}.btn.stop:hover:not(:disabled){background:#62212f}
+.btn.ghost{background:transparent}.btn.sm{padding:7px 12px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:12.5px;background:var(--s2);color:var(--mu);border:1px solid var(--bd2);white-space:nowrap}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.run{color:var(--az);background:var(--azb);border-color:#294a85}.pill.run:before{animation:pl 1s infinite}
+.pill.ok{color:var(--ok);background:var(--okb);border-color:#1d6b50}.pill.er{color:var(--er);background:var(--erb);border-color:#7a2c3a}
+@keyframes pl{50%{opacity:.2;transform:scale(.7)}}
+.bar2{display:flex;align-items:center;gap:10px;padding:10px 28px;border-top:1px solid var(--bd);flex-wrap:wrap}
+.tg{display:flex;align-items:center;gap:7px;color:var(--mu);font-size:13px;cursor:pointer;user-select:none}
+.tg input{accent-color:#6aa5ff;width:16px;height:16px}
+.grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vsep{width:1px;height:26px;background:var(--bd2);margin:0 4px}
+/* ===== popover (tarefa / caso) ===== */
+.pop{position:relative}
+.pbtn{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;padding:8px 14px;border-radius:10px;border:1px solid var(--bd2);background:var(--s1);cursor:pointer;text-align:left;transition:.15s}
+.pbtn:hover:not(:disabled){border-color:#3c4f7e;background:var(--s2)}.pbtn:disabled{opacity:.5;cursor:not-allowed}
+.pbtn small{display:block;color:var(--mu2);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;line-height:1.2}
+.pbtn b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbtn .t{min-width:0;flex:1}.pbtn .car{color:var(--mu)}
+.plist{display:none;position:absolute;z-index:80;top:calc(100% + 8px);left:0;width:min(780px,94vw);max-height:70vh;overflow:auto;background:var(--s1);border:1px solid var(--bd2);border-radius:14px;box-shadow:var(--sh)}
+.plist.on{display:block}
+.phead{position:sticky;top:0;background:var(--s1);padding:12px;border-bottom:1px solid var(--bd);display:flex;gap:8px;z-index:1}
+.phead input{flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1px solid var(--bd2);background:var(--bg);outline:none}.phead input:focus{border-color:var(--az)}
+.pg{padding:12px 16px 5px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--az);background:var(--s1)}
+.pg small{margin-left:8px;color:var(--mu2);text-transform:none;letter-spacing:0;font-weight:500}
+.pi{padding:10px 16px;cursor:pointer;display:flex;gap:14px;border-top:1px solid #1a2542;align-items:baseline}
+.pi:hover{background:var(--s2)}.pi.sel{background:var(--azb)}.pi.sem{opacity:.45;cursor:not-allowed}
+.pi .k{min-width:64px;font-weight:700;color:var(--mu);font-size:12.5px}.pi .d{color:#d5dcee}
+/* ===== topo da tarefa ===== */
+.hero{padding:22px 28px 6px;display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.hero .tt{flex:1;min-width:300px}
+.hero h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--az)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;gap:7px;align-items:center;padding:4px 11px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);color:var(--mu);font-size:12.5px;max-width:100%}
+.chip b{color:var(--tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}
+.kpi{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px 18px;min-width:122px}
+.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em}
+.prog{height:8px;margin:18px 28px 0;background:var(--s2);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2bb585,#35d49a);border-radius:9px;transition:width .5s}
+.prog.er i{background:linear-gradient(90deg,#c9485a,#ff6b7a)}
+/* ===== avisos ===== */
+.note{margin:14px 28px 0;padding:12px 16px;border-radius:12px;border:1px solid;display:none;line-height:1.45}
+.note.on{display:block}.note.w{background:var(--wab);border-color:#5d4a17;color:#ffe7ad}
+.live{display:none;margin:14px 28px 0;padding:14px 18px;border-radius:12px;background:linear-gradient(90deg,#16294d,#121d36);border:1px solid #294a85;gap:14px;align-items:center}
+.live.on{display:flex}.live .dot{width:12px;height:12px;border-radius:50%;background:var(--az);box-shadow:0 0 0 0 #6aa5ff88;animation:rip 1.4s infinite;flex:none}
+@keyframes rip{to{box-shadow:0 0 0 12px #6aa5ff00}}
+.live .tx{font-size:15px;min-width:0}.live small{display:block;color:var(--mu);font-size:12.5px}
+.live.stat .dot{animation:none;background:var(--mu)}.live.bad{background:var(--erb);border-color:#7a2c3a}.live.bad .dot{background:var(--er);animation:none}
+/* ===== grade ===== */
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr) 400px;gap:18px;padding:18px 28px 40px;align-items:start}
+@media(max-width:1400px){.grid{grid-template-columns:340px minmax(0,1fr)}.right{grid-column:1/-1;position:static!important;max-height:none!important}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.bar1,.bar2,.hero{padding-left:16px;padding-right:16px}}
+.col{display:grid;gap:16px;min-width:0;align-content:start}
+.right{position:sticky;top:150px;max-height:calc(100vh - 170px);display:flex;flex-direction:column}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;min-width:0}
+.card>header{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--bd);font-weight:700}
+.card>header .ic{width:26px;height:26px;border-radius:8px;background:var(--s3);display:grid;place-items:center;font-size:14px}
+.card>header small{margin-left:auto;color:var(--mu);font-weight:500;font-size:12px}
+.body{padding:16px 18px}
+.empty{padding:28px 18px;text-align:center;color:var(--mu2)}
+.f{margin-bottom:15px}.f:last-child{margin-bottom:0}
+.f>label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}.f .h{color:var(--mu2);font-size:12px;margin-top:5px}
+.in{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd2);background:var(--bg);outline:none;transition:.15s}
+.in:focus{border-color:var(--az);box-shadow:0 0 0 3px #6aa5ff22}.in:disabled{opacity:.5}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.row{display:flex;gap:8px}.row .in{flex:1;min-width:0}
+.combo{position:relative}.combo .in{padding-right:76px}
+.cbtns{position:absolute;right:6px;top:5px;display:flex;gap:2px}
+.cbb{border:0;background:transparent;color:var(--mu);cursor:pointer;border-radius:8px;width:30px;height:30px;font-size:14px}.cbb:hover:not(:disabled){background:var(--s3);color:var(--tx)}.cbb:disabled{opacity:.35}
+.cblist{display:none;position:absolute;z-index:70;left:0;right:0;top:calc(100% + 6px);max-height:280px;overflow:auto;background:var(--s1);border:1px solid var(--bd2);border-radius:12px;box-shadow:var(--sh)}
+.cblist.on{display:block}
+.cbi{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #1a2542}.cbi:first-child{border-top:0}
+.cbi:hover,.cbi.hl{background:var(--s2)}.cbi.sel{color:var(--az);font-weight:600}.cbi.sel:after{content:"✓"}
+.cbg{padding:9px 14px 4px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mu2);background:var(--s1);position:sticky;top:0}
+.cbm{padding:12px 14px;color:var(--mu);font-size:12.5px}.cbm.er{color:var(--er)}
+.bases{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:180px;overflow:auto}
+.bchip{padding:5px 11px;border-radius:99px;border:1px solid var(--bd2);background:var(--s2);cursor:pointer;font-size:12.5px;transition:.15s}
+.bchip:hover{border-color:#3c4f7e;background:var(--s3)}.bchip.sel{background:var(--azb);border-color:var(--az);color:var(--az);font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{border:1px solid var(--bd);border-radius:12px;padding:11px 14px;cursor:pointer;background:var(--s2);transition:.15s;position:relative}
+.opt:hover{border-color:#3c4f7e}.opt.sel{border-color:var(--az);background:var(--azb);box-shadow:0 0 0 3px #6aa5ff1c}
+.opt b{display:block;padding-right:22px}.opt span{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}.opt.nao{opacity:.6}.opt.nao b{color:var(--wa)}
+.opt.sel:after{content:"✓";position:absolute;right:12px;top:10px;color:var(--az);font-weight:800}
+.vf{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}.vf:last-child{border:0}.vf:first-child{padding-top:0}
+.vf .m{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--okb);color:var(--ok);margin-top:1px}.vf.x .m{background:var(--erb);color:var(--er)}
+.vf small{display:block;color:var(--mu2);font-size:12.5px}
+.steps{list-style:none;margin:0;padding:6px 0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:11px 18px 11px 58px;border-bottom:1px solid var(--bd)}.steps li:last-child{border:0}
+.steps li:before{content:counter(s);position:absolute;left:18px;top:11px;width:28px;height:28px;border-radius:50%;background:var(--azb);color:var(--az);font-weight:800;display:grid;place-items:center;font-size:12.5px;border:1px solid #294a85}
+.steps b{display:block}.steps span{color:var(--mu);font-size:13px}
+/* ===== casos de teste ===== */
+.filt{display:flex;gap:6px;margin-left:auto}
+.fl{padding:4px 11px;border-radius:99px;border:1px solid var(--bd2);background:transparent;color:var(--mu);font-size:12px;font-weight:600;cursor:pointer}.fl.on{background:var(--azb);border-color:#294a85;color:var(--az)}
+.tc{border-bottom:1px solid var(--bd);position:relative}.tc:last-child{border:0}
+.tc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+.tc.ok:before{background:var(--ok)}.tc.er:before{background:var(--er)}.tc.and:before{background:var(--az)}.tc.man:before{background:var(--wa)}
+.tc>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px 14px 20px}
+.tc>summary::-webkit-details-marker{display:none}.tc>summary:hover{background:#ffffff05}
+.tn{min-width:50px;height:34px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums;color:var(--mu)}
+.tc.ok .tn{background:var(--okb);color:var(--ok)}.tc.er .tn{background:var(--erb);color:var(--er)}.tc.and .tn{background:var(--azb);color:var(--az)}
+.tl{font-weight:600;line-height:1.35}.tl small{display:block;color:var(--mu2);font-weight:400;font-size:12px;margin-top:2px}
+.st{font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap;background:var(--s3);color:var(--mu)}
+.st.ok{background:var(--okb);color:var(--ok)}.st.er{background:var(--erb);color:var(--er)}.st.and{background:var(--azb);color:var(--az)}.st.man{background:var(--wab);color:var(--wa)}
+.tcb{padding:2px 20px 18px 84px}
+.bdd{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:5px}
+.bdd li{display:grid;grid-template-columns:70px 1fr;gap:10px;color:#cdd5ea}
+.kw{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.kw.Dado{color:var(--az)}.kw.Quando{color:var(--wa)}.kw.Então{color:var(--ok)}.kw.E,.kw.Mas{color:var(--mu2)}
+.cf{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:9px 12px;margin-top:7px;border-radius:10px;background:var(--s2);border:1px solid var(--bd);animation:fl .7s}
+@keyframes fl{from{background:#27406e}}
+.cf.x{border-color:#7a2c3a;background:#2a1720}
+.cf .v{color:var(--mu);font-size:12.5px;margin-top:2px}.cf .v i{font-style:normal;color:var(--tx);font-weight:600}.cf.x .v i.o{color:var(--er)}
+.gsep{padding:10px 20px;background:#0e1527;color:var(--wa);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+/* ===== lado direito (ao vivo) ===== */
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--bd)}
+.tab{padding:9px 14px;border:0;background:transparent;color:var(--mu);font-weight:700;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--az);border-bottom-color:var(--az)}.tab span{margin-left:6px;font-size:11px;background:var(--s3);padding:1px 7px;border-radius:99px;color:var(--mu)}
+.pane{overflow:auto;flex:1;min-height:200px}
+.ps{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:9px 16px;border-bottom:1px solid var(--bd);color:var(--mu);font-size:13px;align-items:start}
+.ps.at{color:var(--tx);background:#16294d}.ps.er{color:var(--er)}.ps .ms{font-variant-numeric:tabular-nums;color:var(--mu2)}
+pre,.nt{font:12px/1.5 Consolas,"Cascadia Mono",monospace;color:#b9c5e0;white-space:pre-wrap;word-break:break-word;margin:0}
+pre{padding:14px 16px}.nt{padding:10px 16px;border-bottom:1px solid var(--bd)}
+</style>
+
+<div class="top">
+ <div class="bar1">
+  <div class="brand"><i>🧪</i>Painel de testes</div>
+  <div class="pop" style="min-width:0;max-width:560px;flex:1">
+   <button class="pbtn" id="tBtn" onclick="abrirT(event)" style="width:100%"><span class="t"><small>Tarefa</small><b id="tTxt">Carregando…</b></span><span class="car">▾</span></button>
+   <div class="plist" id="tList" onclick="event.stopPropagation()">
+    <div class="phead"><input id="tBusca" placeholder="Buscar tarefa por número ou nome…" oninput="listaT()"></div>
+    <div class="phead" style="top:57px"><input id="chave" placeholder="Outra tarefa, sem suíte: NMTZ-1234" onkeydown="if(event.key=='Enter')abrirChave()"><button class="btn sm" onclick="abrirChave()">Abrir</button></div>
+    <div id="tItens"></div>
+   </div>
+  </div>
+  <div class="sp"></div>
+  <button class="btn ghost sm" id="bLimpar" onclick="limparTudo()" title="Apaga a seleção guardada (URL, usuário, base, caso, itens) e os resultados da tela, e volta aos valores padrão">🧹 Limpar tudo</button>
+  <span class="pill" id="estado">parado</span>
+ </div>
+ <div class="bar2">
+  <div class="pop" style="min-width:0;flex:1 1 380px;max-width:640px">
+   <button class="pbtn" id="pkb" onclick="abrirPk(event)" style="width:100%"><span class="t"><small>O que rodar</small><b id="pkt">Todos os casos de teste</b></span><span class="car">▾</span></button>
+   <div class="plist" id="pkl" onclick="event.stopPropagation()"></div>
+  </div>
+  <input type="hidden" id="caso" value="todos">
+  <div class="grp">
+   <button class="btn go" id="bIni" onclick="cmd('iniciar')">▶ Iniciar todos os casos</button>
+   <button class="btn" id="bPau" onclick="cmd('pausar')" disabled>⏸ Pausar</button>
+   <button class="btn" id="bCon" onclick="cmd('continuar')" disabled style="display:none">▶ Continuar</button>
+   <button class="btn" id="bAva" onclick="cmd('avancar')" disabled>⏭ Avançar passo</button>
+   <button class="btn stop" id="bPar" onclick="cmd('parar')" disabled>⏹ Parar</button>
+   <button class="btn stop" id="bFor" onclick="if(confirm('Forçar encerra o teste agora, sem desfazer o que ele criou no AT. Continuar?'))cmd('forcar')" style="display:none">☠ Forçar parada</button>
+   <button class="btn ghost" id="bRei" onclick="cmd('reiniciar')">↻ Reiniciar</button>
+  </div>
+  <span class="vsep"></span>
+  <label class="tg"><input type="checkbox" id="cPas" onchange="cmd('passoapasso',{valor:this.checked})"> Passo a passo</label>
+  <label class="tg"><input type="checkbox" id="cFec"> Fechar o Chrome ao terminar</label>
+  <label class="tg" id="lIgn" style="display:none;color:var(--wa)"><input type="checkbox" id="cIgn" onchange="estado()"> Iniciar mesmo sem os dados</label>
+  <span style="color:var(--mu2);font-size:12.5px" id="dica"></span>
+ </div>
+</div>
+
+<div class="hero">
+ <div class="tt"><h1 id="titulo">…</h1><div class="chips" id="chips"></div></div>
+ <div class="kpis">
+  <div class="kpi"><b id="kj">0/0</b><span>Casos validados</span></div>
+  <div class="kpi"><b id="kok" style="color:var(--ok)">0</b><span>Conferências ok</span></div>
+  <div class="kpi"><b id="kfa" style="color:var(--er)">0</b><span>Falhas</span></div>
+  <div class="kpi"><b id="ktm">0:00</b><span>Tempo</span></div>
+ </div>
+</div>
+<div class="prog" id="progW"><i id="barra"></i></div>
+<div class="note w" id="outro"></div>
+<div class="live" id="agora"><span class="dot"></span><div class="tx" id="agoraTx"></div></div>
+
+<div class="grid">
+ <div class="col">
+  <section class="card" style="overflow:visible"><header style="border-radius:14px 14px 0 0"><span class="ic">🌐</span>Ambiente<small>onde o teste roda</small></header><div class="body">
+   <div class="f"><label>URL do AT</label>
+    <input class="in" id="atUrl" placeholder="https://erp-homologacao-nmtz-1234.viasoftcloud.com.br" oninput="atMudou()" list="urls"><datalist id="urls"></datalist></div>
+   <div class="f"><label>Usuário</label><select class="in" id="usuario" onchange="usuarioMudou()"></select><div class="h" id="usuarioDica"></div></div>
+   <div class="f"><label>Base (empresa do login)</label>
+    <div class="combo" id="cbBase" onclick="event.stopPropagation()">
+     <input class="in" id="atBase" autocomplete="off" placeholder="Selecione a base ou digite para filtrar" oninput="baseDigitou()" onfocus="abrirBases()" onclick="abrirBases()" onkeydown="baseTecla(event)">
+     <div class="cbtns"><button class="cbb" id="bBases" onclick="buscarBases(true)" title="Atualizar: entra no AT com o usuário escolhido e lê as empresas dele">↻</button><button class="cbb" id="bCaret" onclick="toggleBases()" title="Abrir a lista">▾</button></div>
+     <div class="cblist" id="cbList"></div>
+    </div>
+    <div class="h" id="basesMsg">A lista traz as bases do usuário escolhido neste AT.</div></div>
+   <div class="f"><button class="btn" id="bBuscar" onclick="buscarBase()" style="width:100%;justify-content:center">🔎 Buscar dados desta base</button><div class="h" id="buscarMsg">Carrega nos blocos abaixo os itens e as verificações desta base.</div></div>
+   <div class="f" id="atAviso" style="display:none"><div style="color:var(--wa);font-size:13px" id="atAvisoTxt"></div><label class="tg" style="margin-top:8px"><input type="checkbox" id="atOutro"> Sei que é o AT de outra tarefa e quero usar mesmo assim</label></div>
+  </div></section>
+  <section class="card" id="sDados" style="display:none"><header><span class="ic">🎛️</span>Dados do teste<small>mude e clique em Iniciar</small></header><div class="body" id="dados"></div></section>
+  <section class="card" id="sVer" style="display:none"><header><span class="ic">🗄️</span>Dados na base<small id="verBanco"></small></header><div class="body" id="ver"></div></section>
+  <section class="card" id="sRot" style="display:none"><header><span class="ic">📋</span>O que o teste vai fazer</header><ol class="steps" id="roteiro"></ol></section>
+ </div>
+
+ <div class="col">
+  <section class="card"><header><span class="ic">✅</span>Casos de teste
+   <div class="filt" id="filtros"><button class="fl on" data-f="todos" onclick="setF('todos')">Todos</button><button class="fl" data-f="er" onclick="setF('er')">Falharam</button><button class="fl" data-f="ok" onclick="setF('ok')">OK</button><button class="fl" data-f="pend" onclick="setF('pend')">Pendentes</button></div></header>
+   <div id="jira"><div class="empty">Carregando…</div></div></section>
+ </div>
+
+ <div class="col right">
+  <section class="card" style="display:flex;flex-direction:column;min-height:0;flex:1">
+   <div class="tabs"><button class="tab on" data-a="passos" onclick="aba('passos')">Passos<span id="nPassos">0</span></button><button class="tab" data-a="term" onclick="aba('term')">Terminal</button><button class="tab" data-a="notas" onclick="aba('notas')">Anotações<span id="nNotas">0</span></button></div>
+   <div class="pane" id="pPassos"></div><div class="pane" id="pTerm" style="display:none"><pre id="term"></pre></div><div class="pane" id="pNotas" style="display:none"></div>
+  </section>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let S={casos:[],jira:[],parametros:[]},pos=0,t0=0,fim=true,confs=[],passos=[],notas=[],casoAtual=null,ultimoN=null,abertos=new Set(),P={},atualPasta=null,evTarefa=null,roteiroTimer=null,fase='',filtro='todos',ATS=[],TAR=[],U=[],VER=null,verTimer=null,verSeq=0;
+const hum=p=>String(p).replace(/\s*[\{\[].*$/,'').split('.').map(x=>x.replace(/-/g,' ').replace(/\b\p{L}/gu,c=>c.toUpperCase())).join(' › ');
+const tagsJira=d=>{const m=String(d).match(/\[Jira ([^\]]+)\]/);return m?(m[1].match(/\d+/g)||[]).map(Number):[]};
+const limpa=t=>String(t||'').replace(/^Jira[^:]*:\s*/i,'').trim();
+const nomeCaso=c=>c.nome||limpa(c.titulo)||c.id;
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------- API ---------- */
+async function api(acao,extra){const r=await fetch('/cmd',{method:'POST',body:JSON.stringify({acao,...extra})});return r.json()}
+function aviso(txt,tipo){const a=$('agora');a.className='live on '+(tipo===undefined?'bad':tipo);$('agoraTx').innerHTML=txt}
+async function cmd(acao,extra){
+ const r=await api(acao,{at:{url:$('atUrl').value,base:$('atBase').value},usuario:$('usuario').value,outroAt:$('atOutro').checked,caso:$('caso').value,fechar:$('cFec').checked,passoapasso:$('cPas').checked,params:P,...extra});
+ if(r&&r.ok===false&&r.erro)aviso('⚠ '+esc(r.erro));estado()}
+
+/* ---------- popovers ---------- */
+function fecharPops(){['tList','pkl'].forEach(i=>$(i).classList.remove('on'))}
+document.addEventListener('click',()=>{fecharPops();baseFecha()});
+function abrirT(e){e.stopPropagation();baseFecha();if($('tBtn').disabled)return;const on=!$('tList').classList.contains('on');fecharPops();if(on){$('tList').classList.add('on');$('tBusca').value='';listaT();setTimeout(()=>$('tBusca').focus(),30)}}
+function abrirPk(e){e.stopPropagation();if($('pkb').disabled)return;const on=!$('pkl').classList.contains('on');fecharPops();if(on)$('pkl').classList.add('on')}
+async function carregarTarefas(){TAR=await(await fetch('/tarefas')).json();
+ const v=new Map();TAR.forEach(x=>{if(x.at)v.set(x.at.url,x.at.url)});ATS=[...v.values()];
+ $('urls').innerHTML=ATS.map(u=>'<option value="'+esc(u)+'">').join('');CONHECIDAS=[...new Set(TAR.filter(x=>x.at).map(x=>x.at.base))].sort();listaT()}
+function listaT(){const q=$('tBusca').value.toLowerCase().trim();
+ $('tItens').innerHTML=TAR.filter(t=>!q||(t.pasta+' '+t.titulo).toLowerCase().includes(q)).map(t=>'<div class="pi'+(t.pasta==S.atual?' sel':'')+'" onclick="escolherTarefa(\''+esc(t.pasta)+'\')"><span class="k">'+esc(t.pasta.replace('NMTZ-',''))+'</span><span class="d">'+esc(t.titulo||'(sem título)')+'</span></div>').join('')||'<div class="empty">Nenhuma tarefa com suíte encontrada</div>'}
+async function escolherTarefa(p){fecharPops();const r=await api('tarefa',{pasta:p});if(r.ok===false&&r.erro){aviso('⚠ '+esc(r.erro));return}resetar();estado()}
+async function abrirChave(){const r=await api('chave',{chave:$('chave').value});if(r.ok===false){aviso('⚠ '+esc(r.erro||'não consegui abrir'));return}$('chave').value='';fecharPops();resetar();estado()}
+let usTimer=null;
+let salvarTimer=null;
+function salvarEstado(){if(!S.atual)return;clearTimeout(salvarTimer);salvarTimer=setTimeout(()=>{api('salvarEstado',{pasta:S.atual,estado:{url:$('atUrl').value,base:$('atBase').value,usuario:$('usuario').value,caso:$('caso').value,casoRotulo:$('pkt').textContent,params:P,filtro}})},400)}
+async function limparTudo(){
+ if(!confirm('Limpar tudo? Apaga a seleção guardada (URL, usuário, base, caso, itens) e os resultados mostrados, e volta aos valores padrão da tarefa.'))return;
+ const r=await api('limparTudo',{});if(r.ok===false){aviso('⚠ '+esc(r.erro));return}
+ filtro='todos';document.querySelectorAll('.fl').forEach(b=>b.classList.toggle('on',b.dataset.f=='todos'));abertos.clear();$('usuario').value='';$('buscarMsg').style.color='';$('buscarMsg').textContent='Carrega nos blocos abaixo os itens e as verificações desta base.';
+ resetar();atualPasta=null;VER=null;FALTA=false;await estado()}
+function atMudou(){salvarEstado();verificar();clearTimeout(usTimer);usTimer=setTimeout(carregarUsuarios,700);
+ const nu=(($('atUrl').value.match(/nmtz-(\d+)/i))||[])[1],nt=((S.tarefa||'').match(/(\d+)/)||[])[1],nd=(((S.at&&S.at.demanda)||'').match(/(\d+)/)||[])[1];
+ const prod=/filterp\.com\.br/i.test($('atUrl').value),outro=nu&&nu!==nt&&nu!==nd;
+ $('atAviso').style.display=(outro||prod)?'':'none';$('atOutro').parentElement.style.display=prod?'none':'';
+ $('atAvisoTxt').textContent=prod?'⛔ URL de produção não é permitida aqui.':'⚠ Este AT é da tarefa NMTZ-'+nu+', diferente da tarefa aberta ('+S.tarefa+').';if(!outro)$('atOutro').checked=false;
+}
+
+/* ---------- usuário e bases ---------- */
+async function carregarUsuarios(){try{U=await(await fetch('/usuarios?url='+encodeURIComponent($('atUrl').value.trim())+'&base='+encodeURIComponent($('atBase').value.trim()))).json()}catch(e){return}
+ const atual=$('usuario').value,pr=U.find(u=>u.papel=='principal');
+ $('usuario').innerHTML='<option value="">Padrão da tarefa'+(pr?' ('+rot(pr)+')':'')+'</option>'+U.map(u=>{const st=u.pessoal?'sua conta pessoal':(u.emUsoPor?'em uso por '+u.emUsoPor:(u.papel?u.papel+' desta tarefa':'livre'));return'<option value="'+esc(u.nome)+'"'+(u.emUsoPor?' disabled':'')+'>'+esc(rot(u))+' — '+esc(st)+'</option>'}).join('');
+ const quer=USUARIO_SALVO||atual;USUARIO_SALVO='';if([...$('usuario').options].some(o=>o.value==quer&&!o.disabled))$('usuario').value=quer;usuarioMudou(true)}
+function usuarioEfetivo(){return $('usuario').value||(U.find(u=>u.papel=='principal')||U.find(u=>u.livre)||{}).nome||''}
+const rot=u=>u.nomeReal||(u.semCadastro?u.nome+' (sem cadastro nesta base)':u.nome);
+const nomeDe=n=>{const u=U.find(x=>x.nome==n);return u?rot(u):n};
+function usuarioMudou(semLimpar){if(!semLimpar)salvarEstado();const n=usuarioEfetivo();const pe=(U.find(u=>u.nome==n)||{}).pessoal;$('usuarioDica').textContent=n?'O teste vai entrar como '+nomeDe(n)+'.'+(pe?' Atenção: é a sua conta pessoal; se você estiver logado com ela em outro navegador, essa sessão cai quando o teste entrar.':''):'Sem usuário livre agora.';
+ if(!semLimpar){BASES=[];BASES_KEY='';BASES_MSG='';$('basesMsg').textContent='Usuário trocado: abra a lista para ver as empresas dele neste AT.';if($('cbList').classList.contains('on'))abrirBases()}}
+/* ----- seletor de base (combobox: abre a lista, filtra ao digitar, aceita valor digitado) ----- */
+let USUARIO_SALVO='',FALTA=false,FILTRANDO=false,BASES=[],BASES_KEY='',BASES_MSG='',BASES_ERRO=false,BASES_CARREGANDO=false,HL=-1,CONHECIDAS=[];
+const chaveBases=()=>$('atUrl').value.trim().toLowerCase()+'|'+usuarioEfetivo();
+function baseFecha(){$('cbList').classList.remove('on');FILTRANDO=false}
+function abrirBases(){if($('atBase').disabled)return;fecharPops();if(!$('cbList').classList.contains('on'))FILTRANDO=false;$('cbList').classList.add('on');renderBases();
+ if(!BASES_CARREGANDO&&BASES_KEY!=chaveBases()&&$('atUrl').value.trim()&&usuarioEfetivo())buscarBases(false)}
+function toggleBases(){if($('cbList').classList.contains('on'))baseFecha();else{$('atBase').focus();abrirBases()}}
+function baseDigitou(){atMudou();HL=-1;FILTRANDO=true;$('cbList').classList.add('on');renderBases()}
+function renderBases(){
+ const q=FILTRANDO?$('atBase').value.toLowerCase().trim():'',cur=$('atBase').value.trim();
+ const f=l=>l.filter(b=>!q||b.toLowerCase().includes(q));
+ let h='';
+ if(BASES_CARREGANDO)h+='<div class="cbm">Entrando no AT como <b>'+esc(nomeDe(usuarioEfetivo()))+'</b> para ler as empresas… (até 30 s)</div>';
+ else if(BASES_MSG)h+='<div class="cbm'+(BASES_ERRO?' er':'')+'">'+esc(BASES_MSG)+'</div>';
+ const lista=BASES_KEY==chaveBases()?f(BASES):[];
+ if(lista.length)h+='<div class="cbg">Bases de '+esc(nomeDe(usuarioEfetivo()))+'</div>'+lista.map(b=>'<div class="cbi'+(b==cur?' sel':'')+'" data-b="'+esc(b)+'"><span>'+esc(b)+'</span></div>').join('');
+ const outras=f(CONHECIDAS).filter(b=>!lista.includes(b));
+ if(outras.length)h+='<div class="cbg">Já usadas em outras tarefas</div>'+outras.map(b=>'<div class="cbi'+(b==cur?' sel':'')+'" data-b="'+esc(b)+'"><span>'+esc(b)+'</span></div>').join('');
+ if(!lista.length&&!outras.length&&!BASES_CARREGANDO)h+='<div class="cbm">Nenhuma base com esse texto. O valor digitado será usado como está.</div>';
+ $('cbList').innerHTML=h;
+ $('cbList').querySelectorAll('.cbi').forEach(e=>e.onclick=()=>{$('atBase').value=e.dataset.b;baseFecha();atMudou()})}
+function baseTecla(ev){const it=[...$('cbList').querySelectorAll('.cbi')];
+ if(ev.key=='Escape'){baseFecha();return}
+ if(ev.key=='ArrowDown'||ev.key=='ArrowUp'){ev.preventDefault();if(!$('cbList').classList.contains('on')){abrirBases();return}if(!it.length)return;HL=(HL+(ev.key=='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((e,i)=>e.classList.toggle('hl',i==HL));it[HL].scrollIntoView({block:'nearest'})}
+ else if(ev.key=='Enter'){if(HL>=0&&it[HL]){$('atBase').value=it[HL].dataset.b;HL=-1}baseFecha();atMudou()}}
+async function buscarBase(){
+ const url=$('atUrl').value.trim(),base=$('atBase').value.trim(),n=usuarioEfetivo(),m=$('buscarMsg');
+ if(!url||!base||!n){m.style.color='var(--er)';m.textContent='Informe a URL, o usuário e a base.';return}
+ $('bBuscar').disabled=true;m.style.color='';m.innerHTML='Entrando na base <b>'+esc(base)+'</b> como <b>'+esc(nomeDe(n))+'</b>… (até 1 minuto na primeira vez)';
+ let r;try{r=await(await fetch('/descobrir?url='+encodeURIComponent(url)+'&base='+encodeURIComponent(base)+'&usuario='+encodeURIComponent(n)+'&outro='+($('atOutro').checked?1:0))).json()}catch(e){r={erro:'sem resposta do painel'}}
+ $('bBuscar').disabled=$('atBase').disabled;
+ if(r.erro){m.style.color='var(--er)';m.textContent=r.erro;return}
+ m.style.color='var(--ok)';m.textContent='Base carregada ('+r.banco+'). Itens e verificações atualizados abaixo.';
+ VER=null;carregarUsuarios();montarDados();verificar()}
+async function buscarBases(manual){
+ const url=$('atUrl').value.trim(),n=usuarioEfetivo();
+ if(!url){BASES_MSG='Informe a URL do AT primeiro.';BASES_ERRO=true;if(manual){$('cbList').classList.add('on')}renderBases();return}
+ if(!n){BASES_MSG='Nenhum usuário disponível.';BASES_ERRO=true;renderBases();return}
+ BASES_CARREGANDO=true;BASES_MSG='';$('bBases').disabled=true;if(manual)$('cbList').classList.add('on');renderBases();
+ const chave=chaveBases();let r;try{r=await(await fetch('/bases?url='+encodeURIComponent(url)+'&usuario='+encodeURIComponent(n)+'&base='+encodeURIComponent($('atBase').value.trim()))).json()}catch(e){r={erro:'sem resposta do painel'}}
+ BASES_CARREGANDO=false;$('bBases').disabled=$('atBase').disabled;
+ if(chave!=chaveBases())return; // trocou usuário/URL enquanto carregava
+ if(r.erro){BASES_MSG=r.erro;BASES_ERRO=true;BASES_KEY='';renderBases();return}
+ BASES=r.bases;BASES_KEY=chave;BASES_ERRO=false;BASES_MSG=r.bases.length+' base(s)'+(r.cache?' · lista recente guardada, use ↻ para atualizar':'');
+ $('basesMsg').textContent=BASES_MSG+' para '+nomeDe(n)+'.';renderBases()}
+
+/* ---------- seletor de caso (por caso de teste do Jira) ---------- */
+function escolherCaso(id,rotulo){$('caso').value=id;$('pkt').textContent=rotulo;$('bIni').textContent=id=='todos'?'▶ Iniciar todos os casos':'▶ Iniciar só este caso';salvarEstado();fecharPops();montarLista();montarDados();roteiro();verificar()}
+function montarLista(){
+ const sel=$('caso').value;let h='<div class="pi'+(sel=='todos'?' sel':'')+'" onclick="escolherCaso(\'todos\',\'Todos os casos de teste\')"><span class="k">Todos</span><span class="d">Rodar todos os casos de teste da tarefa, um depois do outro</span></div>';
+ const jm=new Map(S.jira.map(j=>[j.n,j])),usados=new Set();
+ for(const c of S.casos){const ns=(c.jira||[]).filter(n=>jm.has(n));
+  h+='<div class="pg">'+esc(nomeCaso(c))+'<small>'+(ns.length>1?'roda os casos '+ns.map(pad).join(', ')+' juntos (mesma massa de dados)':'')+(c.manual?' · manual':'')+'</small></div>';
+  if(!ns.length)h+='<div class="pi'+(sel==c.id?' sel':'')+'" data-c="'+esc(c.id)+'" data-r="'+esc(nomeCaso(c))+'"><span class="k">Teste</span><span class="d">'+esc(nomeCaso(c))+'</span></div>';
+  for(const n of ns){usados.add(n);const j=jm.get(n);h+='<div class="pi'+(sel==c.id?' sel':'')+'" data-c="'+esc(c.id)+'" data-r="Caso '+pad(n)+' — '+esc(j.titulo)+'"><span class="k">Caso '+pad(n)+'</span><span class="d">'+esc(j.titulo)+'</span></div>'}}
+ const sem=S.jira.filter(j=>!usados.has(j.n));
+ if(sem.length)h+='<div class="pg" style="color:var(--wa)">Sem teste automático<small>não rodam pelo painel</small></div>'+sem.map(j=>'<div class="pi sem"><span class="k">Caso '+pad(j.n)+'</span><span class="d">'+esc(j.titulo)+'</span></div>').join('');
+ $('pkl').innerHTML=h;$('pkl').querySelectorAll('.pi[data-c]').forEach(e=>e.onclick=()=>escolherCaso(e.dataset.c,e.dataset.r))}
+
+/* ---------- eventos ---------- */
+function resetar(){pos=0;confs=[];passos=[];notas=[];casoAtual=null;ultimoN=null;t0=0;fim=true;$('agora').className='live';est('','parado');render()}
+function est(c,t){$('estado').className='pill '+c;$('estado').textContent=t}
+function ev(e){
+ if(e.tipo=='preparando'){confs=[];passos=[];notas=[];fim=false;t0=e.t;est('run','preparando');aviso('Reservando os usuários e entrando no sistema…<small>pode levar uns 20 segundos</small>','')}
+ else if(e.tipo=='inicio'){confs=[];passos=[];notas=[];fim=false;t0=e.t;est('run','rodando')}
+ else if(e.tipo=='caso'){casoAtual=e.caso;const c=S.casos.find(x=>x.id==e.caso);aviso('Executando: <b>'+esc(c?nomeCaso(c):e.titulo)+'</b>','')}
+ else if(e.tipo=='passo'){passos.unshift({p:e.passo,fim:false});const c=S.casos.find(x=>x.id==casoAtual);aviso('Agora na tela: <b>'+esc(hum(e.passo))+'</b><small>'+esc(c?nomeCaso(c):'')+'</small>','')}
+ else if(e.tipo=='passo-fim'){const d=passos.find(x=>x.p==e.passo&&!x.fim);if(d){d.fim=true;d.ms=e.ms;d.erro=e.erro}}
+ else if(e.tipo=='confere'){confs.push(e);const n=tagsJira(e.descricao);if(n.length)ultimoN=n[0]}
+ else if(e.tipo=='nota'){notas.unshift(e.texto)}
+ else if(e.tipo=='pausa'){aviso('⏸ <b>Pausado</b> antes de: '+esc(hum(e.antes))+'<small>clique em Continuar ou Avançar passo</small>','stat');est('','pausado')}
+ else if(e.tipo=='retomou'){est('run','rodando')}
+ else if(e.tipo=='parado'){est('er','parando')}
+ else if(e.tipo=='caso-fim'){aviso('Caso terminou: <b>'+e.status+'</b>'+(e.erro?'<small>'+esc(e.erro)+'</small>':''),e.status=='OK'?'stat':'bad')}
+ else if(e.tipo=='erro-painel'){aviso('⚠ '+esc(e.texto))}
+ else if(e.tipo=='fim'){fim=true;const f=confs.some(c=>!c.ok)||e.interrompido;est(f?'er':'ok',f?'terminou com falhas':'terminou ok');if(e.interrompido)aviso('⚠ '+esc(e.interrompido));else $('agora').className='live'}
+}
+function statusJira(j){
+ const mine=confs.filter(c=>tagsJira(c.descricao).includes(j.n)),cobre=S.casos.filter(c=>(c.jira||[]).includes(j.n));
+ if(mine.length){const f=mine.some(c=>!c.ok);return{k:f?'er':'ok',t:f?'Falhou':'OK',mine,cobre}}
+ if(!cobre.length)return{k:'man',t:'Sem teste automático',mine,cobre};
+ if(!fim&&cobre.some(c=>c.id==casoAtual))return{k:'and',t:'Em andamento',mine,cobre};
+ return{k:'',t:'Não executado',mine,cobre}}
+function setF(f){filtro=f;salvarEstado();document.querySelectorAll('.fl').forEach(b=>b.classList.toggle('on',b.dataset.f==f));render()}
+function conf(c){return'<div class="cf'+(c.ok?'':' x')+'"><span>'+(c.ok?'✅':'❌')+'</span><div>'+esc(c.descricao.replace(/^\[Jira[^\]]*\]\s*/,''))+'<div class="v">esperado <i>'+esc(c.esperado)+'</i> · obtido <i class="'+(c.ok?'':'o')+'">'+esc(c.obtido)+'</i></div></div></div>'}
+function render(){
+ const ok=confs.filter(c=>c.ok).length,fa=confs.length-ok;$('kok').textContent=ok;$('kfa').textContent=fa;
+ const sj=S.jira.map(j=>({j,s:statusJira(j)})),vo=sj.filter(x=>x.s.k=='ok').length,fj=sj.filter(x=>x.s.k=='er').length;
+ $('kj').textContent=vo+'/'+S.jira.length;$('barra').style.width=(S.jira.length?100*vo/S.jira.length:0)+'%';$('progW').classList.toggle('er',fj>0);
+ $('filtros').style.display=S.jira.length?'':'none';
+ if(!S.jira.length)$('jira').innerHTML='<div class="empty">Esta tarefa não tem casos de teste no Jira (campo "Casos de testes" vazio) ou não consegui ler.</div>';
+ else{let h='',risco=false;const pass=s=>filtro=='todos'||(filtro=='er'&&s.k=='er')||(filtro=='ok'&&s.k=='ok')||(filtro=='pend'&&(s.k==''||s.k=='and'||s.k=='man'));
+  for(const {j,s} of sj){if(!pass(s))continue;
+   if(j.risco&&!risco){risco=true;h+='<div class="gsep">Casos de risco · fora do plano do desenvolvedor</div>'}
+   const ab=abertos.has(j.n)||j.n===ultimoN;
+   h+='<details class="tc '+s.k+'" data-n="'+j.n+'"'+(ab?' open':'')+'><summary><span class="tn">'+pad(j.n)+'</span><span class="tl">'+esc(j.titulo)+(s.cobre.length?'<small>Testado em: '+s.cobre.map(c=>esc(nomeCaso(c))).join(' · ')+'</small>':'')+'</span><span class="st '+s.k+'">'+s.t+'</span></summary><div class="tcb">'
+    +'<ul class="bdd">'+j.passos.map(p=>'<li><span class="kw '+esc(p.kw)+'">'+esc(p.kw)+'</span><span>'+esc(p.texto)+'</span></li>').join('')+'</ul>'+s.mine.map(conf).join('')+'</div></details>'}
+  const outras=confs.filter(c=>!tagsJira(c.descricao).length);
+  if(outras.length&&(filtro=='todos'||(filtro=='er'&&outras.some(c=>!c.ok))))h+='<details class="tc '+(outras.some(c=>!c.ok)?'er':'ok')+'"><summary><span class="tn">+</span><span class="tl">Outras conferências do motor</span><span class="st '+(outras.some(c=>!c.ok)?'er':'ok')+'">'+(outras.some(c=>!c.ok)?'Falhou':'OK')+'</span></summary><div class="tcb">'+outras.map(conf).join('')+'</div></details>';
+  $('jira').innerHTML=h||'<div class="empty">Nenhum caso neste filtro.</div>';
+  $('jira').querySelectorAll('details.tc').forEach(d=>d.addEventListener('toggle',()=>{const n=Number(d.dataset.n);if(!n)return;d.open?abertos.add(n):abertos.delete(n)}))}
+ $('pPassos').innerHTML=passos.slice(0,60).map(x=>'<div class="ps'+(x.fim?'':' at')+(x.erro?' er':'')+'"><span>'+(x.fim?(x.erro?'✖':'✔'):'▶')+'</span><span>'+esc(hum(x.p))+'</span><span class="ms">'+(x.fim?(x.ms/1000).toFixed(1)+'s':'…')+'</span></div>').join('')||'<div class="empty">Os passos aparecem aqui quando o teste começar</div>';
+ $('pNotas').innerHTML=notas.slice(0,80).map(n=>'<div class="nt">'+esc(n)+'</div>').join('')||'<div class="empty">Sem anotações ainda</div>';
+ $('nPassos').textContent=passos.length;$('nNotas').textContent=notas.length}
+function aba(a){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.a==a));$('pPassos').style.display=a=='passos'?'':'none';$('pTerm').style.display=a=='term'?'':'none';$('pNotas').style.display=a=='notas'?'':'none'}
+
+/* ---------- dados do teste / banco / roteiro ---------- */
+function montarDados(){
+ const ps=(S.parametros||[]).filter(p=>!p.casos||$('caso').value=='todos'||p.casos.includes($('caso').value));
+ $('sDados').style.display=ps.length?'':'none';
+ $('dados').innerHTML=ps.map(p=>{let c='<div class="f"><label>'+esc(p.rotulo)+'</label>';
+  if(p.tipo=='opcoes'){const ops=p.dinamico?((VER&&VER.opcoes&&VER.opcoes[p.chave])||[]):p.opcoes;
+   c+=p.dinamico&&!ops.length?'<div class="h">'+(VER?esc(VER.erro||VER.msg||'nenhum item encontrado nesta base'):'consultando o banco…')+'</div>':'<div class="opts">'+ops.map(o=>'<div class="opt'+(P[p.chave]==o.valor?' sel':'')+(o.ok===false?' nao':'')+'" data-k="'+p.chave+'" data-v="'+esc(o.valor)+'"><b>'+(o.ok===false?'⚠ ':'')+esc(o.rotulo)+'</b><span>'+esc(o.detalhe||'')+'</span></div>').join('')+'</div>'}
+  else c+='<input class="in" type="number" min="'+(p.min??0)+'" step="any" value="'+esc(P[p.chave]??p.padrao)+'" data-k="'+p.chave+'" style="max-width:170px">';
+  return c+(p.ajuda?'<div class="h">'+esc(p.ajuda)+'</div>':'')+'</div>'}).join('');
+ $('dados').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{P[o.dataset.k]=o.dataset.v;montarDados();roteiro();verificar()});
+ $('dados').querySelectorAll('input').forEach(i=>i.oninput=()=>{P[i.dataset.k]=i.value;clearTimeout(roteiroTimer);roteiroTimer=setTimeout(()=>{roteiro();verificar()},500)})}
+function verificar(){salvarEstado();clearTimeout(verTimer);verTimer=setTimeout(async()=>{
+ if(!S.atual||S.semSuite){$('sVer').style.display='none';return}
+ const seq=++verSeq;const r=await(await fetch('/verificar?q='+encodeURIComponent(JSON.stringify({url:$('atUrl').value,base:$('atBase').value,params:P})))).json();if(seq!=verSeq)return;VER=r;
+ const ops=(r.opcoes&&r.opcoes.item)||[],dyn=(S.parametros||[]).find(p=>p.dinamico);
+ if(dyn&&ops.length&&!ops.find(o=>o.valor==P[dyn.chave])){P[dyn.chave]=(ops.find(o=>o.ok)||ops[0]).valor;montarDados();roteiro();verificar();return}
+ montarDados();$('sVer').style.display='';$('verBanco').textContent=r.banco?r.banco:'';
+ const vs=r.verificacoes||[],falhas=vs.filter(x=>!x.ok).length;
+ $('ver').innerHTML=r.erro?'<div class="h" style="color:var(--er)">'+esc(r.erro)+'</div>':(r.msg&&!vs.length?'<div class="h">'+esc(r.msg)+'</div>':vs.map(x=>'<div class="vf'+(x.ok?'':' x')+'"><span class="m">'+(x.ok?'✓':'✕')+'</span><div>'+esc(x.rotulo)+'<small>'+esc(x.detalhe||'')+'</small></div></div>').join(''));
+ FALTA=falhas>0;estado()},350)}
+async function roteiro(){
+ if(!S.temRoteiro&&!(S.parametros||[]).length){$('sRot').style.display='none';return}
+ const ex=(((VER&&VER.opcoes&&VER.opcoes.item)||[]).find(o=>o.valor==P.item)||{}).extra;
+ const r=await(await fetch('/roteiro?p='+encodeURIComponent(JSON.stringify({...P,extra:ex})))).json();
+ $('sRot').style.display=r.length?'':'none';$('roteiro').innerHTML=r.map(x=>'<li><b>'+esc(x.titulo)+'</b><span>'+esc(x.detalhe||'')+'</span></li>').join('')}
+
+/* ---------- estado do servidor ---------- */
+function avisoOutro(e){const el=$('outro');if(e.outros&&e.outros.length&&!e.rodando){el.className='note w on';el.innerHTML='⚠ <b>Há outro teste desta tarefa rodando agora fora do painel</b> (PID '+e.outros.map(o=>o.pid+(o.suite?' · '+esc(o.suite):'')).join(', ')+'). Provavelmente outra sessão do Claude ou do Codex. Dois testes juntos derrubam o login um do outro, por isso o <b>Iniciar</b> fica bloqueado até ele terminar.<div style="margin-top:8px">'+e.outros.map(o=>'<button class="btn sm stop" onclick="pararOutro('+o.pid+')">⏹ Parar esse teste (PID '+o.pid+')</button>').join(' ')+'</div>'}else el.className='note w'}
+async function pararOutro(pid){if(!confirm('Isso encerra agora o teste de outra sessão (PID '+pid+'). O que ele já tiver criado no AT NÃO é desfeito. Continuar?'))return;const r=await api('pararOutro',{pid});if(r.ok===false)aviso('⚠ '+esc(r.erro||'não consegui parar'));estado()}
+async function estado(){let e;try{e=await(await fetch('/estado')).json()}catch(x){return}avisoOutro(e);
+ const mudou=e.atual!==atualPasta;S=e;fase=e.fase;
+ if(mudou){atualPasta=e.atual;P={};(e.parametros||[]).forEach(p=>P[p.chave]=p.padrao);carregarTarefas();carregarUsuarios();
+  $('tTxt').textContent=(e.tarefa||'')+(e.titulo?' — '+e.titulo:'');
+  $('titulo').innerHTML='<em>'+esc(e.tarefa||'')+'</em> '+esc((e.titulo||'').replace(/\s*\(NMTZ-\d+\)\s*$/,''));
+  $('chips').innerHTML=e.at?'<span class="chip">🌐 <b>'+esc(e.at.url.replace('https://',''))+'</b></span><span class="chip">🏢 <b>'+esc(e.at.base)+'</b></span>':'<span class="chip">sem suíte automatizada: só os casos do Jira são exibidos</span>';
+  $('caso').value='todos';$('pkt').textContent='Todos os casos de teste';montarLista();
+  if(e.casos.length){const c=e.casos[0],ns=(c.jira||[]).filter(n=>e.jira.some(j=>j.n==n)),j=ns.length&&e.jira.find(x=>x.n==ns[0]);escolherCaso(c.id,j?'Caso '+pad(j.n)+' — '+j.titulo:nomeCaso(c))}
+  $('atUrl').value=(e.at&&e.at.url)||'';$('atBase').value=(e.at&&e.at.base)||'';$('atOutro').checked=false;BASES=[];BASES_KEY='';BASES_MSG='';$('basesMsg').textContent='A lista traz as bases do usuário escolhido neste AT.';VER=null;
+  const sv=e.salvo; // última seleção desta tarefa
+  if(sv){if(sv.url)$('atUrl').value=sv.url;if(sv.base)$('atBase').value=sv.base;P={...P,...(sv.params||{})};USUARIO_SALVO=sv.usuario||'';
+   if(sv.filtro&&sv.filtro!='todos')setF(sv.filtro);
+   if(sv.caso&&(sv.caso=='todos'||e.casos.some(c=>c.id==sv.caso)))escolherCaso(sv.caso,sv.casoRotulo||sv.caso)}
+  atMudou();montarDados();roteiro();render()}
+ const r=e.rodando;$('bIni').disabled=r||e.semSuite||!!(e.outros&&e.outros.length)||(FALTA&&!$('cIgn').checked);
+ $('bPau').disabled=!r||e.pausado||fase=='preparando';$('bPau').style.display=e.pausado?'none':'';$('bCon').style.display=e.pausado?'':'none';$('bCon').disabled=!r;
+ $('bAva').disabled=!r||!(e.pausado||e.passoapasso);$('bPar').disabled=!r||e.parando;$('bFor').style.display=e.parando?'':'none';$('pkb').disabled=r;$('tBtn').disabled=r;
+ ['atUrl','atBase','usuario','bBases','bCaret','bBuscar','bLimpar'].forEach(i=>$(i).disabled=r);
+ if(r&&document.activeElement!==$('cPas'))$('cPas').checked=e.passoapasso; /* parado: a caixa é só do usuário (padrão desligada) */
+ $('lIgn').style.display=FALTA?'':'none';
+ $('dica').textContent=e.parando?'parando… o caso desfaz o que criou (até 1 min)':e.semSuite?'sem suíte: peça ao Claude /teste-tarefa '+e.atual:(r?'pausa e parada valem entre os passos':'');
+ if($('term').textContent!==e.terminal){$('term').textContent=e.terminal;$('pTerm').scrollTop=1e9}}
+async function volta(){try{const r=await(await fetch('/eventos?de='+pos)).json();
+ if(r.tarefa!==evTarefa){evTarefa=r.tarefa;pos=0;confs=[];passos=[];notas=[];return}
+ if(r.reinicio){pos=0;return}
+ pos=r.tam;let alt=false;for(const l of r.texto.split('\n')){if(l.trim())try{ev(JSON.parse(l));alt=true}catch(e){}}if(alt)render()}catch(e){}}
+setInterval(estado,1000);setInterval(volta,700);setInterval(carregarUsuarios,20000);setInterval(()=>{if(t0&&!fim)$('ktm').textContent=fmt(Date.now()-t0)},500);estado();volta();render();
+</script></html>

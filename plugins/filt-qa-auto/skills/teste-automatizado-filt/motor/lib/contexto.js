@@ -67,20 +67,22 @@ function carregarPassos(t, pastas) {
 
 function criar({ p, suite, caso, guardadosDe, pastasPassos }) {
   const reg = { passos: [], conferencias: [], guardados: {}, notas: [] };
+  const av = require('./aovivo');
   const t = {
     p, tela, banco, dados: suite.dados || {}, caso, registro: reg,
 
     // Executa um bloco como passo nomeado (aparece no resultado). Erro no passo → o caso para com evidência.
     async passo(descricao, fn) {
+      await av.ponto(descricao);
       const ini = Date.now(); const item = { passo: descricao, inicio: new Date(ini).toISOString() };
-      reg.passos.push(item);
+      reg.passos.push(item); av.emitir({ tipo: 'passo', caso: caso.id, passo: descricao });
       try {
         const r = await fn();
-        item.ms = Date.now() - ini;
+        item.ms = Date.now() - ini; av.emitir({ tipo: 'passo-fim', caso: caso.id, passo: descricao, ms: item.ms });
         if (r !== undefined) item.retorno = resumo(r);
         return r;
       } catch (e) {
-        item.ms = Date.now() - ini; item.erro = e.message.split('\n').slice(0, 4).join(' ');
+        item.ms = Date.now() - ini; item.erro = e.message.split('\n').slice(0, 4).join(' '); av.emitir({ tipo: 'passo-fim', caso: caso.id, passo: descricao, ms: item.ms, erro: item.erro });
         if (!e.evidencia && !(e instanceof FalhaConferencia)) e.evidencia = await tela.evidencia(p, ini);
         throw e;
       }
@@ -89,7 +91,7 @@ function criar({ p, suite, caso, guardadosDe, pastasPassos }) {
     // Conferência esperado × obtido. Diferente → caso FALHOU (para, a menos que {continuar:true}).
     confere(descricao, obtido, esperado, { continuar = false } = {}) {
       const ok = iguais(esperado, obtido);
-      reg.conferencias.push({ descricao, esperado: mostrar(esperado), obtido: mostrar(obtido), ok });
+      reg.conferencias.push({ descricao, esperado: mostrar(esperado), obtido: mostrar(obtido), ok }); av.emitir({ tipo: 'confere', caso: caso.id, descricao, esperado: mostrar(esperado), obtido: mostrar(obtido), ok });
       if (!ok && !continuar) throw new FalhaConferencia(`${descricao}: esperado ${mostrar(esperado)}, obtido ${mostrar(obtido)}`);
       return ok;
     },
@@ -104,7 +106,14 @@ function criar({ p, suite, caso, guardadosDe, pastasPassos }) {
     // Guarda um dado criado no caso (nº do pedido, nota...) — aparece no resultado e outros casos leem com t.de().
     guardar(chave, valor) { reg.guardados[chave] = valor; return valor; },
     de(idCaso) { const g = guardadosDe(idCaso); if (!g) throw new Error(`o caso ${idCaso} não guardou dados (rodou antes? passou?)`); return g; },
-    anotar(texto) { reg.notas.push(texto); },
+    // Dado editável pelo painel (FILT_QA_PARAMS). Sem valor informado → o padrão. Número no padrão → devolve número.
+    param(chave, padrao) {
+      let v; try { v = JSON.parse(process.env.FILT_QA_PARAMS || '{}')[chave]; } catch (e) {}
+      if (v === undefined || v === null || v === '') return padrao;
+      if (typeof padrao === 'number') { const n = Number(String(v).replace(',', '.')); if (isNaN(n)) throw new Error(`dado "${chave}" precisa ser número (veio "${v}")`); return n; }
+      return v;
+    },
+    anotar(texto) { reg.notas.push(texto); av.emitir({ tipo: 'nota', caso: caso.id, texto: String(texto).slice(0, 1500) }); },
 
     // datas no formato da tela: t.hoje() = dd/mm/aaaa de hoje; t.hoje(30) = daqui a 30 dias
     hoje(dias = 0) { const d = new Date(Date.now() + dias * 86400000); return [d.getDate(), d.getMonth() + 1].map((x) => String(x).padStart(2, '0')).join('/') + '/' + d.getFullYear(); },

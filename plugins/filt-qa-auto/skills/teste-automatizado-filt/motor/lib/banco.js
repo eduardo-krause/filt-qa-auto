@@ -7,7 +7,7 @@ const LEITURA = /^\s*(select|show|describe|desc|explain|with)\b/i;
 let conexao = null;
 
 function banco() {
-  const b = cfg.lerSessao().banco;
+  const b = process.env.FILT_QA_BANCO || cfg.lerSessao().banco;
   if (!b) throw new Error('BLOQUEADO: faça o login no AT da tarefa primeiro — o banco vem de lá.');
   return b;
 }

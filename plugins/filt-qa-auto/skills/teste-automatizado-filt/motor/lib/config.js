@@ -23,8 +23,10 @@ const num = (cfg.tarefa.match(/(\d+)/) || [])[1];
 // com porta, perfil do navegador e sessão próprios. O sistema aceita um login por usuário: cada instância usa um usuário.
 cfg.instancia = Number(process.env.FILT_QA_INSTANCIA || 1);
 const sufixo = cfg.instancia > 1 ? `-i${cfg.instancia}` : '';
-cfg.cdpPort = (cfg.playwright.cdpPort || 9333) + 500 + (num ? 1 + (Number(num) % 400) : 0) + (cfg.instancia > 1 ? 1000 * (cfg.instancia - 1) : 0);
-cfg.perfilNavegador = path.join(HOME, '.perfil-chrome', cfg.tarefa + sufixo);
+// rodada do painel ao vivo: porta e perfil de navegador PRÓPRIOS (nunca reaproveita o Chrome de outra sessão da mesma tarefa)
+const doPainel = !!process.env.FILT_QA_PAINEL;
+cfg.cdpPort = (doPainel ? 3000 : 0) + (cfg.playwright.cdpPort || 9333) + 500 + (num ? 1 + (Number(num) % 400) : 0) + (cfg.instancia > 1 ? 1000 * (cfg.instancia - 1) : 0);
+cfg.perfilNavegador = path.join(HOME, '.perfil-chrome', cfg.tarefa + sufixo + (doPainel ? '-painel' : ''));
 cfg.arquivoSessao = path.join(HOME, 'sessoes', cfg.tarefa + sufixo + '.json');
 cfg.lerSessao = () => { try { return JSON.parse(fs.readFileSync(cfg.arquivoSessao, 'utf8')); } catch (e) { return {}; } };
 cfg.gravarSessao = (s) => fs.writeFileSync(cfg.arquivoSessao, JSON.stringify({ ...cfg.lerSessao(), ...s }, null, 2));

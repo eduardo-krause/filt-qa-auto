@@ -120,4 +120,26 @@ function status() {
   return { expiraMin: EXPIRA_MIN, usuarios: s.todos.length, livres: s.livres, tarefas: r.tarefas, ocupados: s.ocupados };
 }
 
-module.exports = { reservar, liberar, sinal, credencial, status, pool, PAPEIS };
+// Troca quem é o "principal" (ou "secundario") da demanda por outro usuário do pool. Só aceita usuário livre ou o outro papel da própria demanda (troca os dois).
+function definirPapel(tarefa, papel, nome) {
+  if (!PAPEIS.includes(papel)) throw new Error('papel inválido: ' + papel);
+  return comTrava(() => {
+    const cfg = lerCfg(); const r = lerReg(); const t = chave(tarefa);
+    if (!pool(cfg).includes(nome)) throw new Error(`usuário "${nome}" não faz parte do conjunto de validação`);
+    const e = r.tarefas[t]; if (!e) throw new Error(`a demanda ${t} ainda não tem usuários reservados`);
+    const uso = emUso(r); const outro = PAPEIS.find((x) => x !== papel);
+    if (e[papel] === nome) return e;
+    if (uso[nome] && uso[nome].tarefa !== t) throw new Error(`o usuário ${nome} está em uso pela demanda ${uso[nome].tarefa}`);
+    if (e[outro] === nome) e[outro] = e[papel];
+    e[papel] = nome; e.ultimoSinal = new Date().toISOString(); gravarReg(r); return e;
+  });
+}
+// Visão para o painel: nome, rótulo e quem está usando (nunca devolve CPF nem senha).
+function listarParaPainel(extras = []) {
+  const cfg = lerCfg(); const r = lerReg(); const uso = emUso(r); const mapa = cfg.erp.usuarios || {};
+  const lista = pool(cfg).map((n) => ({ nome: n, uso: (mapa[n] || {}).uso || '', emUso: uso[n] || null }));
+  for (const n of extras) if (mapa[n] && mapa[n].cpf && mapa[n].senha && !lista.some((x) => x.nome === n)) lista.push({ nome: n, uso: mapa[n].uso || '', emUso: null, pessoal: true }); // conta fora do pool (ex.: a da própria pessoa)
+  return lista;
+}
+
+module.exports = { reservar, liberar, sinal, credencial, status, pool, PAPEIS, definirPapel, listarParaPainel };
