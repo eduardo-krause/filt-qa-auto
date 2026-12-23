@@ -103,7 +103,13 @@ module.exports = {
       await d.getByRole('button', { name: 'Salvar', exact: true }).click();
       await tela.pronto(p, 800);
       toasts = await tela.toasts(p);
-      if (!toasts.some((x) => /sucesso/i.test(x))) throw new Error('Salvar das permissões sem "Salvo com sucesso" (toasts: ' + (toasts.join(' | ') || 'nenhum') + ')');
+      if (!toasts.some((x) => /sucesso/i.test(x))) {
+        // o toast pode sumir antes da leitura: vale o banco (mesma quantidade de ações ligadas na tela e gravadas no grupo para o menu); registra que não viu o toast
+        const ligadas = (await lerToggles(d)).filter((x) => x.ligado).length;
+        const gravadas = Number(await t.banco.valor(`select count(*) from GRUPO_USUARIO_ACAO ga join VIASELL.MENU_ACAO ma on ma.ID_MENU_ACAO = ga.ID_MENU_ACAO where ga.ID_GRUPO_USUARIO = ? and ma.ID_MENU in (${idsMenu.map(Number).join(',') || 0})`, [idGrupo]));
+        if (ligadas !== gravadas) throw new Error('Salvar das permissões sem "Salvo com sucesso" (toasts: ' + (toasts.join(' | ') || 'nenhum') + ') e o banco não bate com a tela (' + gravadas + ' gravadas × ' + ligadas + ' ligadas)');
+        toasts = ['(toast "Salvo com sucesso" não visto; banco confere: ' + gravadas + ' ações gravadas)'];
+      }
     }
     const cancelar = d.getByRole('button', { name: 'Cancelar', exact: true });
     if (await cancelar.isVisible().catch(() => false)) { await cancelar.click(); await tela.pronto(p, 300); }

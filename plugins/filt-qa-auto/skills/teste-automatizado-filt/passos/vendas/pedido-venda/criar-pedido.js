@@ -13,6 +13,12 @@ module.exports = {
     const dlg = await tela.dialogo(p);
     await tela.autocompleteRotulo(p, dlg, 'Natureza de operação', a.natureza);
     await tela.autocompleteRotulo(p, dlg, 'Cliente', a.cliente);
+    // cliente com limite de crédito negativo abre o aviso "Informações importantes do cliente" por cima das condições: fechar como o usuário
+    const aviso = p.locator('.p-dialog:visible').filter({ hasText: 'Informações importantes do cliente' });
+    if (await aviso.first().waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+      await aviso.last().getByRole('button', { name: 'Fechar' }).click({ timeout: 8000 });
+      await aviso.first().waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {});
+    }
     // Vendedor é obrigatório e só vem preenchido quando o usuário logado tem vendedor vinculado
     if (a.vendedor) await tela.autocompleteRotulo(p, dlg, 'Vendedor', a.vendedor);
     // as formas de pagamento podem vir do parâmetro de preço (sem ele a lista fica vazia)
