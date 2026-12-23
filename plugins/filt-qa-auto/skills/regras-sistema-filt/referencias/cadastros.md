@@ -34,3 +34,22 @@
 - Apagar o texto do campo Configuração desmarca o modelo na hora (coluna Lote e pré-visualização somem); para trocar sem esse efeito, usar a seta.
 - `POST .../imprimir` devolve o ID_JOB; `IMPRESSAO_JOB.SITUACAO` vira IMPRESSO em segundos (SPOOLER com Integrador ligado). Impressora TCP inexistente → 400 "ImpressoraFiscalClient#imprimirEtiqueta(...) failed and no fallback available." sem job.
 - Largura do SVG na pré-visualização (2 px por módulo): EAN-8 134 px, EAN-13 214 px, ITF-14 270 px; CODE 128 varia.
+
+## Item novo e sugestão de item
+- Ao digitar a descrição (`#descricao` + Tab) abre "Validação Descrição" (Cancelar/Utilizar), que compara por palavras e lista também itens da própria filial. Utilizar leva tipo, unidade, origem, NCM e tributações; Família e Locais de estoque ficam vazios; códigos de barras **não** são copiados.
+- Sugestão de item não compartilhado pode ser usada várias vezes na mesma filial, gerando `ID_ITEM`/`ID_ITEM_FILIAL` novos; item compartilhado é recusado por duplicidade.
+- Cópia de semente/combustível pela sugestão não traz todos os dados (embalagem da semente, Produto ANP): já ocorre em produção, não é bug.
+- Depois de Salvar aparece "Adicionar item à tabela de preço"; a URL do form novo não ganha `?id=`. A tela não mostra ID_ITEM/ID_ITEM_FILIAL (padrão).
+- Tributação fica em `ITEM.ID_TRIBUTACAO_ICMS/IPI/PIS_COFINS` (descrição em `TRIBUTACAO`); o input ICMS é duplicado em abas escondidas (usar o visível).
+- GTIN repetido na filial: "Código de Barras Gtin <n> já cadastrado no item <desc> nesta filial." Gênero 27 exige Produto ANP.
+- Copiar item cria o `ITEM_FILIAL` da outra filial sem local de estoque de entrada/saída: nessa filial o Salvar não dispara nem avisa. Preencher os dois locais antes.
+- Item similar: tipo de conversão e fator obrigatórios; o sistema grava também o vínculo inverso (Divisão N ↔ Multiplicação N). `EH_ITEM_SIMILAR` fica 0 mesmo em ordem por similar.
+
+## Tabela de preço e replicação de desconto
+- Item › aba DESCONTOS › "Replicar Para Tabelas De Preço": lista as tabelas vigentes em que o item está; "Adicionar Todos" marca todas da empresa, menos as de parâmetro fora da vigência. Com desconto não salvo: "Salve o item antes de replicar.". O tipo de desconto trava no que o item já usa. Tabelas ligadas ao mesmo parâmetro de preço bloqueiam tudo.
+- Salvar tabela compartilhada entre filiais pergunta "Deseja replicar as alterações para as demais filiais?". O diálogo Descontos usa `p-dropdown[name="tipoDesconto"]`; o Remover da grade só responde no ícone `app-remover i`.
+
+## Pessoa: listagem
+- `/fiscal/pessoa`: `#filtro-fantasia` / `#filtro-nome` (máx. 60), `POST /api/fiscal/pessoa/page`; a grade não permite arrastar colunas. Complemento principal = `PESSOA_COMPLEMENTO.COMPLEMENTO_PRINCIPAL`.
+- O form pode abrir com tutorial (introjs) cobrindo os campos; fechar em `.introjs-skipbutton`.
+- Autocomplete de Pessoa só lista ativas; com nomes iguais a opção traz o CNPJ colado na frente.

@@ -27,3 +27,7 @@
 ## Cancelamento de NF-e
 - ⋮ › Cancelar Nota → "Cancelar Nota Fiscal Eletrônica" → motivo → Salvar → "NF-e Cancelada com sucesso" (`ID_SITUACAO_DOCUMENTO = 3`).
 - O lote volta o saldo e continua ligado à nota cancelada (`NOTA_FISCAL_ITEM_LOTE`). Receituários da nota vão para `REAG_RECEITUARIO_EXCLUIDO`.
+
+## Regras da importação e da Manifestação
+- Com informações idênticas no Relacionamento CFOP da Configuração de Importação XML, a Operação Fiscal (etapa Impostos) fica vazia para o usuário preencher e a nota não é elegível para a entrada simplificada.
+- Manifestação NF-e: o filtro "Sem entrada" da coluna Tipo de Entrada deve listar as notas sem entrada (Simplificada e Manual) e excluir as que já tiveram (critério de QA).

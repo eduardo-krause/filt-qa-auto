@@ -91,3 +91,13 @@ Natureza **CT-E ENTRADA** → Número CT-e, Série, Emitente → **Adicionar Doc
 - Custo/valores do item: `ITEM_FILIAL_VALORES` (e histórico em `ITEM_VALOR_MEDIO_AQUISICAO` / `ITEM_CUSTO_MEDIO`). Detalhes em `custo-e-valores-do-item.md`.
 - Nota: `NOTA_FISCAL` (situação 1 = normal, 3 = cancelada) + `NOTA_FISCAL_ITEM` (`VALOR_DESCONTO` é unitário) + movimento por `ESTOQUE_MOVIMENTO_NOTA_FISCAL_ITEM`.
 - Conexão: `ref_database_connection.md`. Automação: `ref_playwright_local.md`.
+
+## CT-e: regras complementares
+- CT-e de entrada com Entrada/Saída: depois de salvo o campo fica bloqueado, para a venda não assumir o custo do frete.
+- CT-e de entrada com Saída › Adicionar Documento: o filtro Tipo do Frete inicia em "Todos" (Todos, CIF, FOB); aceito pelo analista, não é bug.
+- CT-e de saída: Item Predominante vem preenchido com um espaço antes do texto e a SEFAZ rejeita por `proPred`; tirar o espaço. Grava `CONHECIMENTO_TRANSPORTE.ITEM_PREDOMINANTE`.
+
+## Outros
+- Toast curto (bloqueio, "Salvo com sucesso") pode sumir antes da leitura: capturar com MutationObserver e pelas respostas de API não-GET durante o clique.
+- Alíquotas de ICMS por UF: Atualização Automática › Localização › UF (`/viasoft/uf`); abrir o estado de origem mostra "Alíquotas de Destino" (no próprio estado = interna).
+- Fechamento do Período: "Fechado" na tela é derivado dos 7 processos bloqueados; a API só muda `situacaoPeriodo` ao fechar. Processar um mês exige o anterior fechado (400 sem aviso na tela).

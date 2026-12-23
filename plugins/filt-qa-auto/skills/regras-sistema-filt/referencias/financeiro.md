@@ -38,3 +38,13 @@
 - Notas Explicativas: Data é seletor MÊS/ANO (clicar no input e no mês); descrição em editor Quill (`.ql-editor`).
 - Saldo Inicial contábil: Parâmetros → Buscar; valores na coluna Saldo (analíticas) → Salvar → "Realmente deseja salvar o Saldo Contábil?" Sim; zerar e salvar remove o saldo.
 - Apuração CIAP: `p-dropdown#mes` + `input#ano` → Calcular → Salvar. Configurador CIAP exige as duas fórmulas de base de cálculo.
+
+## Relatório Contas a Receber com moeda (`/financeiro/relatorios/contas-a-receber`)
+- `POST /api/relatorio/contas-receber` (`/imprimir`, `/xls`). Moeda Indexadora (chips, sem Real) e Data de Cotação (bloqueada sem moeda, hoje por padrão; data futura fica vazia e "Obrigatório"). Download por `#dropdown-relatorios` (o XLS é xlsx com extensão .xls). Resumo Faixa de Dias exige Data para Cobrança.
+- Título quitado converte a baixa por valor na moeda × cotação do dia da baixa (mostra variação mesmo que a Baixa tenha recebido o valor original em R$).
+- Total Filial R$ 0,00 na tela e total no PDF/XLS (Receber e Pagar): já é assim em produção.
+
+## Baixa indexada e retroativa
+- Baixa parcial mostra variação cambial alta e valor líquido igual ao saldo. O estorno não desconta indexado/variação no título.
+- Duplicata a Pagar indexada aceita Data da baixa no passado (cotação da Moeda Diária dessa data); campo por id `valorAcertarIndexado<id>`.
+- Lançamento Financeiro não tem Data de Entrada (grava o dia da criação): não dá para criar duplicata com entrada retroativa pela tela.
