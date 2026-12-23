@@ -25,3 +25,7 @@
 
 ## Cereais
 - Regra de Cobrança de Serviços (`/romaneio/regra-cobranca-servicos`): multiselects Cereais/Safras/Natureza (clicar no painel); Serviço pode ficar desabilitado; Vigência só por clique nos dias; Desconto de umidade obrigatório com Cobrar secagem = Sim (sem TIPO_DESCONTO na base, marcar "Não"); salvar pede "Sim".
+
+## Devolução de Embalagens de Defensivos (`/reag/devolucao-embalagem-agrotoxico/form`)
+- Escolher a Pessoa antes do Estabelecimento (a pessoa limpa o estabelecimento); Notas exigem os dois; Carregar exige Recebedor e Data.
+- Na listagem o filtro Estabelecimento é obrigatório e só grava escolhido pela seta.

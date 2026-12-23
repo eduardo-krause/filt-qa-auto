@@ -25,3 +25,8 @@
 - Disparar job: GET/POST em `https://erp-homologacao[-nmtz-N].viasoftcloud.com.br/api/job/<rota>`; no AT com cabeçalho `X-Namespace: nmtz-N`. HTTP 000 após 5–10 min é o gateway; o job segue — conferir no banco.
 - `NOTIFICACAO.DATA` é UTC; `ID_USUARIO` é o id do master/OAuth (não o USUARIO local).
 - Central de Notificações (`/master/configuracao-notificacao/form?id=N`): inscrever o usuário na rotina (4 aniversariantes, 5 dup. receber, 6 dup. pagar, 12 certificado, 15 nota pendente).
+
+## Sessão e toasts
+- O mesmo usuário em outra aba/pessoa dá `401 invalid_token` e chamadas penduradas.
+- Toast curto pode sumir antes da leitura: capturar com MutationObserver e pelas respostas de API.
+- Fechamento do Período: "Fechado" deriva dos 7 processos bloqueados; processar um mês exige o anterior fechado.

@@ -38,3 +38,8 @@
 - Notas Explicativas: Data é seletor MÊS/ANO (clicar no input e no mês); descrição em editor Quill (`.ql-editor`).
 - Saldo Inicial contábil: Parâmetros → Buscar; valores na coluna Saldo (analíticas) → Salvar → "Realmente deseja salvar o Saldo Contábil?" Sim; zerar e salvar remove o saldo.
 - Apuração CIAP: `p-dropdown#mes` + `input#ano` → Calcular → Salvar. Configurador CIAP exige as duas fórmulas de base de cálculo.
+
+## Complementos: moeda indexadora
+- Baixa a pagar indexada aceita data no passado (usa a cotação da Moeda Diária dessa data); input `valorAcertarIndexado<id>`.
+- Baixa parcial mostra variação cambial alta; o estorno não desconta indexado/variação no título.
+- Relatório de Contas a Receber: título quitado converte a baixa pelo valor na moeda × cotação do dia da baixa. Download em `#dropdown-relatorios` (PDF, CSV, XLS). "Imprimir Resumo Faixa de Dias" exige Data para Cobrança.

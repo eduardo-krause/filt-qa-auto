@@ -70,3 +70,11 @@
 - Cartão: "Cobrança via cartão" TEF/Manual (`#cobranca button`, ativo = `active`); Manual pede Operadora, Bandeira, NSU, Código de autorização, Conta contábil.
 - Pré-venda: F2 ou Alt+P → `/ponto-de-venda/app/pre-venda`; Shift+N = nova (Pessoa, Vendedor, `#pesquisaItem`) → Salvar. Faturar: marcar a linha → Shift+Enter (cliente bloqueado). Sair sem concluir deixa `PRE_VENDA.STATUS = EM_FATURAMENTO` e ela some da lista. Sem PERMITE_FATURAR_PRE_VENDA o Faturar fica desabilitado e Shift+Enter mostra "Acesso negado".
 - Barraca: terminais só nas filiais 3–10 (filial 3 = CAIXA/VENDAS - SLG); SiTef em 127.0.0.1 (TEF não testável).
+
+## Complementos: relatórios, pedido e PDV
+- **Vendas por Representante** (`/vendas/relatorios/venda-representante`, `POST /api/relatorio/venda-representante`): o ⋮ só aparece depois de filtrar; PDF analítico, sintético e CSV (`;`, vírgula decimal). "Considerar devoluções de vendas" traz as devoluções mesmo sem escolher a natureza. Limpar apaga a Empresa e, sem ela, a API não é chamada.
+- **Ordem de Entrega**: Situação também tem "Sem Ordem" (`SEM_ORDEM`), que desabilita e limpa a Previsão de Entrega da Ordem; linhas de saldo vêm sem ordem/valor/nota. Total Sem Ordem só em Todos/Sem Ordem. "Agrupar por" só muda o PDF.
+- **Pedido de Compra** (`/compras/relatorios/pedido-compra`): o ⋮ só tem "Imprimir". Pedido fica em `PEDIDO` (`TIPO_PEDIDO='COMPRA'`). Cancelar pelo cadastro pergunta se gera nova solicitação; só "Sim" abre a justificativa e cancela.
+- Filial sem estoque do item: o pedido aprova, mas "Qtd a Entregar" fica desabilitado.
+- PDV: preço unitário bloqueado; Pix manual exige `p-autocomplete#contaPix`; vendedor em `p-autocomplete#selecao-vendedor`.
+- NFC-e sem Reforma = sem linhas em `NOTA_FISCAL_ITEM_IMPOSTO_REFORMA` (CBS 0 sozinho não basta).

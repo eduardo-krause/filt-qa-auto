@@ -34,3 +34,19 @@
 - Apagar o texto do campo Configuração desmarca o modelo na hora (coluna Lote e pré-visualização somem); para trocar sem esse efeito, usar a seta.
 - `POST .../imprimir` devolve o ID_JOB; `IMPRESSAO_JOB.SITUACAO` vira IMPRESSO em segundos (SPOOLER com Integrador ligado). Impressora TCP inexistente → 400 "ImpressoraFiscalClient#imprimirEtiqueta(...) failed and no fallback available." sem job.
 - Largura do SVG na pré-visualização (2 px por módulo): EAN-8 134 px, EAN-13 214 px, ITF-14 270 px; CODE 128 varia.
+
+## Item — sugestão, cópia e replicação
+- Digitar a descrição abre "Validação Descrição"; "Utilizar" copia tipo, unidade, origem, NCM e tributações, mas não família nem locais de estoque. Após salvar aparece "Adicionar item à tabela de preço"; a URL não ganha `?id=`.
+- Regra: os códigos de barras do item sugerido não são copiados; sugestão de item não compartilhado pode ser usada várias vezes (IDs novos a cada salvamento); item compartilhado é recusado por duplicidade.
+- Item copiado para outra filial vem sem local de estoque padrão: o Salvar não dispara nem avisa até preencher.
+- Gênero 27 abre "Detalhamento de Combustíveis (ANP)" com Produto ANP obrigatório.
+- Item similar: conversão e fator obrigatórios; grava também o vínculo inverso.
+- DESCONTOS › "Replicar Para Tabelas De Preço": salvar antes ("Salve o item antes de replicar."); o tipo de desconto é o que o item já usa; tabelas ligadas ao mesmo parâmetro de preço bloqueiam.
+- Tabela de preço compartilhada entre filiais pergunta "Replicar alterações".
+
+## Pessoa — listagem
+- `/fiscal/pessoa`: `#filtro-fantasia`/`#filtro-nome` (máx. 60), `POST /api/fiscal/pessoa/page`; a grade não arrasta colunas. O form pode abrir com tutorial (`.introjs-skipbutton`).
+
+## Estoque
+- Inventário (`/fiscal/inventario`): item em inventário aberto não entra em outro; item com lote só conta pela Seleção de Lotes; fechado não tem Excluir. Fechar gera a nota de ajuste; com custo 0 não há NF-e e o inventário segue aberto.
+- Transferência entre locais (`/fiscal/transferencia-locais-estoque/form`): natureza tipo TES obrigatória; só mesma filial; origem = destino barrado; falta de saldo devolve 400; data só pelo calendário.
