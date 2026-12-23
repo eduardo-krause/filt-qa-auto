@@ -118,6 +118,7 @@ def preparar(origem):
     git("checkout", "-q", base, "--", PLUGIN_JSON)
 
     if not git("diff", "--cached", "--quiet", ok=False).returncode:
+        git("checkout", "-q", "-B", "melhoria", "origin/master")
         sys.exit("NADA: nenhuma mudança local em relação ao repositório.")
     git("-c", "user.name=filt-qa-auto", "-c", "user.email=noreply@localhost", "commit", "-q", "-m", "melhoria")
     r = git("-c", "user.name=filt-qa-auto", "-c", "user.email=noreply@localhost",
@@ -161,6 +162,12 @@ def enviar(titulo, corpo, avisos_conferidos):
     if git("status", "--porcelain").stdout.strip():
         git("add", "-A", PLUGIN)
         git("-c", "user.name=filt-qa-auto", "-c", "user.email=noreply@localhost", "commit", "-q", "-m", "ajustes")
+    # sem isto, o reset abaixo desfaria o que entrou no master depois
+    git("fetch", "-q", "origin")
+    r = git("-c", "user.name=filt-qa-auto", "-c", "user.email=noreply@localhost",
+            "rebase", "-q", "origin/master", ok=False)
+    if r.returncode:
+        sys.exit(f"CONFLITO com o master. Resolva em {CLONE}, rode git rebase --continue e envie de novo.")
     if avisos() and not avisos_conferidos:
         sys.exit("ERRO: há avisos de dado sensível. Corrija no clone ou confirme com a pessoa.")
 
