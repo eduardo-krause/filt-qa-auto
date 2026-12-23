@@ -1,6 +1,6 @@
 ---
 name: regras-sistema-filt
-description: Regras e fluxos do ERP Filt/Nimitz já confirmados em teste — passos de tela (login, nota fiscal, venda futura, CT-e, item, consultas, permissões, etiquetas, pedido de venda, PDV, financeiro, lote e XML, agro, produção, estoque, NFS-e, jobs), componentes de tela e onde cada dado fica no banco (custo/valor médio do item, nota fiscal, cartão a receber, certificado digital). Use ao validar uma tarefa, montar cenário de teste ou conferir dado no banco do Filt.
+description: Regras e fluxos do ERP Filt/Nimitz já confirmados em teste — passos de tela (login, nota fiscal, venda futura, CT-e, item, consultas, permissões, etiquetas, pedido de venda, PDV, financeiro, lote e XML, agro, produção, estoque, NFS-e, bancos e boletos, pesagem, metas, impressoras e Integrador, app de pedido, jobs), componentes de tela e onde cada dado fica no banco (custo/valor médio do item, nota fiscal, cartão a receber, certificado digital). Use ao validar uma tarefa, montar cenário de teste ou conferir dado no banco do Filt.
 ---
 
 # Regras do sistema Filt
@@ -24,6 +24,11 @@ Carregue só a referência da rotina que precisa:
 | `referencias/lote-nota-e-xml.md` | Cadastro/filtro/manutenção de lote, nota de entrada e saída com lote, importação de XML, cancelamento de NF-e |
 | `referencias/cadastros.md` | Natureza de operação, parâmetro de preço, pessoa e gestão de clientes, cultivar, tipos de item/serviço, complemento de etiquetas |
 | `referencias/agro.md` | Receituário agronômico, SIAGRO (PR), produtor rural (atividades, planejamento, recomendação), regra de cobrança de cereais |
+| `referencias/bancos-e-boletos.md` | Conta bancária, emissão de boleto e híbrido, remessa, retorno, DDA e conciliação OFX |
+| `referencias/pesagem.md` | Pesagem de cereais, tipo de pesagem, tabelas de desconto/melhoramento, balança |
+| `referencias/metas.md` | Cadastro e painel de Metas |
+| `referencias/impressoras-e-integrador.md` | Cadastro de impressora, Integrador local, jobs de impressão e linguagens |
+| `referencias/app-pedido.md` | App mobile de Pedido de Venda: acesso, sincronização, receituário |
 | `referencias/sistema-e-jobs.md` | Login e troca de filial, permissões pela API, relatórios e agendamento, jobs e notificações |
 
 ## Quem pode alterar

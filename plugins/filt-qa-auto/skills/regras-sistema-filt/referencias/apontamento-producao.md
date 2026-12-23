@@ -30,3 +30,9 @@
 - Local de estoque da matéria-prima só lista locais com saldo do item.
 - Filtro: painel sempre no DOM fora da tela (`:visible` não serve; usar boundingBox). Esc fecha. `#filtro-id`, `#filtro-dataInicial input` (>=), `#filtro-dataFinal input` (<=), `#filtro-status .p-multiselect`, `#filtro-item`, `#filtro-setor`. Filtrar e Limpar fecham o painel.
 - Apontamento vinculado: Apontamento de Produção › Ordem de produção › Buscar → quantidade + `input[name=dataProducao]` → Carregar → Salvar.
+
+## Apontamento e Ordem de Produção: complementos
+- Depois de salvo, o apontamento é somente leitura. Lotes das matérias-primas são escolhidos pela validade mais próxima; o do produto é criado pelo ícone de lote (`i.lote-icon`). Sem saldo, não grava.
+- Excluir pela lixeira (clicar no ícone) devolve os lotes e apaga os movimentos.
+- Fórmula de Produção: Novo → item → Adicionar composição (Tab/Enter na quantidade inclui a matéria-prima) → Confirmar → Salvar.
+- OP: mudar a Quantidade na edição só recalcula em Gerar; Salvar sem Gerar é recusado. Salvar também lança saída no tipo de saldo 12 (Em Produção) e pode levar quase 30 s.

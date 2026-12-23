@@ -48,3 +48,22 @@
 - Baixa parcial mostra variação cambial alta e valor líquido igual ao saldo. O estorno não desconta indexado/variação no título.
 - Duplicata a Pagar indexada aceita Data da baixa no passado (cotação da Moeda Diária dessa data); campo por id `valorAcertarIndexado<id>`.
 - Lançamento Financeiro não tem Data de Entrada (grava o dia da criação): não dá para criar duplicata com entrada retroativa pela tela.
+
+## Adiantamentos
+- `/financeiro/adiantamentos/form` (`#pessoa`, `#valor`) → Salvar → acerto → recibo. Devolução: `/financeiro/devolucao-adiantamentos` → Novo → filtrar → marcar + `#valorAcertar<ID>` → Devolver → acerto (Dinheiro/PIX/Cheque); grava documento PAGAR com `EH_DEVOLUCAO_ADIANTAMENTO=1`.
+
+## Duplicatas: atalhos e regras
+- ⋮ do form: "Lançamento Contábil Gerado" e "Baixar Duplicata" abrem nova aba (a pagar abre a baixa em Receber: marcar Pagar e Filtrar). Não há cancelamento pelo ⋮ (só pela origem).
+- Vencimento anterior à Data de Lançamento é barrado.
+- Valor, acréscimo, desconto ou juro negativo deve ser recusado, também por API ou integração (regra confirmada).
+
+## TEF na baixa
+- Marcar › Baixar › Cartão › "TEF" + Crédito/Débito › Adicionar (envia ao Bridge) › Salvar › Concluir. Com "utiliza cupom fiscal" no SiTef e NFC-e "Não emite", o Concluir dá 400, mas a duplicata fica quitada e o cupom é gravado.
+
+## Fechamento de Período (`/contabil/fechamento-periodo`)
+- Só a empresa da filial logada; tudo grava com Processar. Fechar exige os anteriores fechados; reabrir, os posteriores abertos. Abrir pede Motivo e não reabre os processos (Abrir Todos + Processar).
+
+## Numeração e rejeições de NF-e
+- Série/numeração: `/fiscal/modelo-documento-serie/form?id=N`, "Último Número Emitido" (`MODELO_DOCUMENTO_SERIE.NUMERO_EMITIDO`), checkbox de série padrão. Número com mais de 10 dígitos não gera título. Inutilizar número alto faz a numeração continuar dele.
+- "Erro ao consultar nota fiscal" na geração pode ser série/numeração errada. NF-e rejeitada fica em situação 1 sem estoque e o ⋮ oferece "Inutilizar Documento". Rejeição 733 = pessoa de outra UF com CFOP interno.
+- CT-e de saída exige a pessoa da filial com atribuição Transportadora e série padrão do modelo 57; Adicionar Documento só lista NF-e do destinatário ainda não referenciadas; Tributação › Calcular preenche 5353 e CST 00.
