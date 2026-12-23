@@ -84,8 +84,13 @@ def apagar(pasta):
     def liberar(func, caminho, _):
         Path(caminho).chmod(stat.S_IWRITE)
         func(caminho)
-    if pasta.exists():
-        shutil.rmtree(pasta, onerror=liberar)
+    # esvazia sem apagar a própria pasta: no Windows ela fica presa se há um terminal dentro
+    for item in pasta.glob("*") if pasta.exists() else []:
+        if item.is_dir():
+            shutil.rmtree(item, onerror=liberar)
+        else:
+            item.chmod(stat.S_IWRITE)
+            item.unlink()
 
 
 def preparar(origem):
